@@ -16,6 +16,10 @@ export const SectionPanel: React.FC<SectionPanelProps> = ({
 }) => {
   const translateY = interpolate(reveal, [0, 1], [16, 0]);
   const opacity = interpolate(reveal, [0, 1], [0, 1]);
+  const brandAccent =
+    accentColor.toLowerCase() === colors.accent.toLowerCase()
+      ? accentColor
+      : colors.accent;
 
   return (
     <div
@@ -24,23 +28,23 @@ export const SectionPanel: React.FC<SectionPanelProps> = ({
         right: 80,
         top: 180,
         width: 380,
-        padding: '26px 28px',
-        borderRadius: 24,
+        padding: '24px 26px',
+        borderRadius: 22,
         backgroundColor: colors.panel,
-        border: `1px solid rgba(255, 255, 255, 0.12)`,
-        boxShadow: '0 24px 60px rgba(0, 0, 0, 0.3)',
+        border: `2px solid ${colors.border}`,
+        boxShadow: `0 22px 44px ${colors.shadow}`,
         transform: `translateY(${translateY}px)`,
         opacity,
       }}
     >
       <div
         style={{
-          fontFamily: fonts.display,
-          fontSize: 22,
+          fontFamily: fonts.brand,
+          fontSize: 20,
           fontWeight: 700,
-          letterSpacing: '0.08em',
+          letterSpacing: '0.12em',
           textTransform: 'uppercase',
-          color: colors.muted,
+          color: colors.text,
           marginBottom: 14,
         }}
       >
@@ -48,8 +52,8 @@ export const SectionPanel: React.FC<SectionPanelProps> = ({
       </div>
       <div
         style={{
-          fontFamily: fonts.display,
-          fontSize: 36,
+          fontFamily: fonts.brand,
+          fontSize: 34,
           fontWeight: 700,
           color: colors.text,
           marginBottom: 18,
@@ -57,18 +61,18 @@ export const SectionPanel: React.FC<SectionPanelProps> = ({
       >
         {title}
       </div>
-      <div style={{display: 'flex', flexWrap: 'wrap', gap: 10}}>
+      <div style={{display: 'flex', flexWrap: 'wrap', gap: 12}}>
         {items.map((item) => (
           <div
             key={item}
             style={{
-              padding: '8px 12px',
+              padding: '8px 14px',
               borderRadius: 999,
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
-              border: `1px solid ${accentColor}`,
+              backgroundColor: brandAccent,
+              border: `1.5px solid ${colors.border}`,
               color: colors.text,
               fontFamily: fonts.body,
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: 600,
             }}
           >

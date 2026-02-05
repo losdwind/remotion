@@ -10,6 +10,10 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   accentColor,
 }) => {
   const clamped = Math.min(1, Math.max(0, progress));
+  const brandAccent =
+    accentColor.toLowerCase() === colors.accent.toLowerCase()
+      ? accentColor
+      : colors.accent;
 
   return (
     <div
@@ -18,18 +22,19 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         left: 80,
         right: 80,
         bottom: 60,
-        height: 10,
+        height: 12,
         borderRadius: 999,
-        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        backgroundColor: colors.panel,
+        border: `2px solid ${colors.border}`,
         overflow: 'hidden',
-        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+        boxShadow: `0 10px 24px ${colors.shadow}`,
       }}
     >
       <div
         style={{
           width: `${clamped * 100}%`,
           height: '100%',
-          background: `linear-gradient(90deg, ${accentColor}, ${colors.accent})`,
+          backgroundColor: brandAccent,
         }}
       />
     </div>

@@ -1,14 +1,17 @@
 import {notoSansSc, poppins} from './fonts';
 
 export const colors = {
-  background: '#0B1D26',
-  panel: '#102A3A',
-  panelSoft: 'rgba(16, 42, 58, 0.82)',
-  text: '#F7F7F2',
-  muted: '#9FB3C8',
-  accent: '#FFB703',
-  accentSoft: 'rgba(255, 183, 3, 0.2)',
-  grid: 'rgba(255, 255, 255, 0.06)',
+  background: '#FFFFFF',
+  panel: '#FFFFFF',
+  panelSoft: 'rgba(255, 255, 255, 0.92)',
+  text: '#0B0B0B',
+  muted: '#4B4B4B',
+  accent: '#FFE866',
+  accentSoft: 'rgba(255, 232, 102, 0.35)',
+  grid: 'rgba(0, 0, 0, 0.05)',
+  border: '#000000',
+  borderSoft: 'rgba(0, 0, 0, 0.12)',
+  shadow: 'rgba(0, 0, 0, 0.16)',
 };
 
 export const fonts = {

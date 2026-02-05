@@ -133,17 +133,17 @@ const CaptionRenderer: React.FC<CaptionRendererProps> = ({captions}) => {
       <div
         style={{
           maxWidth,
-          padding: `26px ${paddingX}px`,
-          borderRadius: 24,
-          backgroundColor: colors.panelSoft,
-          border: `1px solid rgba(255, 255, 255, 0.12)`,
-          boxShadow: '0 20px 60px rgba(0, 0, 0, 0.35)',
+          padding: `22px ${paddingX}px`,
+          borderRadius: 20,
+          backgroundColor: colors.panel,
+          border: `2px solid ${colors.border}`,
+          boxShadow: `0 18px 36px ${colors.shadow}`,
           textAlign: 'center',
           color: colors.text,
           fontFamily: fonts.body,
           fontSize: resolvedFontSize,
           fontWeight: 600,
-          lineHeight: 1.2,
+          lineHeight: 1.25,
           whiteSpace: 'nowrap',
           opacity,
         }}
