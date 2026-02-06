@@ -34,6 +34,9 @@ const getArg = (flag) => {
 
 const hasFlag = (flag) => args.includes(flag);
 
+const keyFileArg = getArg('--key-file');
+const keyFileEnv = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+
 const segmentsPath = getArg('--segments')
   ? path.resolve(getArg('--segments'))
   : defaultSegments;
@@ -46,8 +49,31 @@ const listLanguage = getArg('--language') ?? undefined;
 const fromId = Number(getArg('--from') ?? 0);
 const toIdRaw = getArg('--to');
 const toId = toIdRaw ? Number(toIdRaw) : Number.POSITIVE_INFINITY;
+const timeoutMs = Math.max(1000, Number(getArg('--timeout-ms') ?? 120_000) || 120_000);
 
-const client = new textToSpeech.TextToSpeechClient();
+const defaultKeyFile = path.join(repoRoot, 'remotion', 'gen-lang-client-0197342560-4ae5c3613095.json');
+const keyFileCandidates = [keyFileArg, keyFileEnv, defaultKeyFile].filter(
+  (candidate) => typeof candidate === 'string' && candidate.trim(),
+);
+
+let keyFilename = null;
+for (const candidate of keyFileCandidates) {
+  const resolved = path.isAbsolute(candidate)
+    ? candidate
+    : path.join(repoRoot, candidate);
+  try {
+    // eslint-disable-next-line no-await-in-loop
+    await fs.access(resolved);
+    keyFilename = resolved;
+    break;
+  } catch {
+    // ignore
+  }
+}
+
+const client = keyFilename
+  ? new textToSpeech.TextToSpeechClient({keyFilename})
+  : new textToSpeech.TextToSpeechClient();
 
 if (listVoices) {
   const [result] = await client.listVoices(
@@ -260,7 +286,21 @@ for (const segment of segments) {
   }
 
   const request = makeRequest(segment.text);
-  const [response] = await client.synthesizeSpeech(request);
+  console.log(`Generate ${id}...`);
+  const synthPromise = client.synthesizeSpeech(request);
+  const [response] = await Promise.race([
+    synthPromise,
+    new Promise((_, reject) => {
+      setTimeout(() => {
+        reject(
+          new Error(
+            `synthesizeSpeech timeout after ${timeoutMs}ms (segment ${id}). ` +
+              `Try again, or pass --timeout-ms to increase.`,
+          ),
+        );
+      }, timeoutMs);
+    }),
+  ]);
   if (!response.audioContent) {
     throw new Error(`No audioContent for segment ${id}`);
   }

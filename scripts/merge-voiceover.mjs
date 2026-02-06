@@ -49,7 +49,7 @@ const getArg = (flag) => {
   return args[index + 1] ?? null;
 };
 
-const DEFAULT_GAP_MS = 400;
+const DEFAULT_GAP_MS = 800;
 const gapMsRaw = getArg('--gap-ms');
 const envGapMsRaw = process.env.HQ_SEGMENT_GAP_MS;
 const hasGapOverride = gapMsRaw !== null;
@@ -70,10 +70,11 @@ const getSentenceTerminalGapMs = (text, fallbackMs) => {
   const last = trimmed.at(-1);
   if (!last) return fallbackMs;
 
-  // Default: slightly more breathing room than the base.
-  if (last === '.' || last === '!' || last === '?') return 450;
-  if (last === ';' || last === ':') return 380;
-  if (last === ',') return 280;
+  // Make punctuation-based gaps relative to the base.
+  // This avoids accidentally shrinking gaps when DEFAULT_GAP_MS increases.
+  if (last === '.' || last === '!' || last === '?') return fallbackMs + 200;
+  if (last === ';' || last === ':') return fallbackMs + 80;
+  if (last === ',') return fallbackMs - 150;
   return fallbackMs;
 };
 

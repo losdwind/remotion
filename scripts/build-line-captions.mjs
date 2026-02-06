@@ -50,7 +50,7 @@ const segmentsDir = getArg('--audio-dir')
     );
 
 const fps = Number(getArg('--fps') ?? 30);
-const DEFAULT_GAP_MS = 400;
+const DEFAULT_GAP_MS = 800;
 const gapMsRaw = getArg('--gap-ms');
 const envGapMsRaw = process.env.HQ_SEGMENT_GAP_MS;
 const hasGapOverride = gapMsRaw !== null;
@@ -68,9 +68,11 @@ const getSentenceTerminalGapMs = (text, fallbackMs) => {
   trimmed = trimmed.replace(/[\s"'\u201D\u2019)\]}]+$/g, '');
   const last = trimmed.at(-1);
   if (!last) return fallbackMs;
-  if (last === '.' || last === '!' || last === '?') return 450;
-  if (last === ';' || last === ':') return 380;
-  if (last === ',') return 280;
+  // Make punctuation-based gaps relative to the base.
+  // This avoids accidentally shrinking gaps when DEFAULT_GAP_MS increases.
+  if (last === '.' || last === '!' || last === '?') return fallbackMs + 200;
+  if (last === ';' || last === ':') return fallbackMs + 80;
+  if (last === ',') return fallbackMs - 150;
   return fallbackMs;
 };
 
