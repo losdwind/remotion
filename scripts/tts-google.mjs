@@ -13,6 +13,7 @@ const defaultSegments = path.join(
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
   '1 DeFi Landscape',
+  'generated',
   'voiceover-en-segments.json',
 );
 const defaultConfig = path.join(
@@ -20,6 +21,7 @@ const defaultConfig = path.join(
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
   '1 DeFi Landscape',
+  'source',
   'voiceover-en-tts-config.json',
 );
 

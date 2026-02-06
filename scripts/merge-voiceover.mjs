@@ -11,6 +11,7 @@ const segmentsDir = path.join(
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
   '1 DeFi Landscape',
+  'generated',
   'audio',
   'segments',
 );
@@ -19,6 +20,7 @@ const defaultSegmentsJson = path.join(
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
   '1 DeFi Landscape',
+  'generated',
   'voiceover-en-segments.json',
 );
 const outputPath = path.join(
@@ -26,6 +28,7 @@ const outputPath = path.join(
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
   '1 DeFi Landscape',
+  'generated',
   'audio',
   'voiceover.mp3',
 );
@@ -34,6 +37,7 @@ const listPath = path.join(
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
   '1 DeFi Landscape',
+  'generated',
   'audio',
   'segments',
   'concat.txt',
@@ -45,13 +49,42 @@ const getArg = (flag) => {
   return args[index + 1] ?? null;
 };
 
-const DEFAULT_GAP_MS = 250;
+const DEFAULT_GAP_MS = 400;
 const gapMsRaw = getArg('--gap-ms');
 const envGapMsRaw = process.env.HQ_SEGMENT_GAP_MS;
-const gapMs = Math.max(
+const hasGapOverride = gapMsRaw !== null;
+const baseGapMs = Math.max(
   0,
   Number(gapMsRaw ?? envGapMsRaw ?? DEFAULT_GAP_MS) || 0,
 );
+
+const clampMs = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const getSentenceTerminalGapMs = (text, fallbackMs) => {
+  if (!text) return fallbackMs;
+  let trimmed = String(text).trim();
+  if (!trimmed) return fallbackMs;
+
+  // Strip trailing quotes/brackets so punctuation like ".") still counts.
+  trimmed = trimmed.replace(/[\s"'\u201D\u2019)\]}]+$/g, '');
+  const last = trimmed.at(-1);
+  if (!last) return fallbackMs;
+
+  // Default: slightly more breathing room than the base.
+  if (last === '.' || last === '!' || last === '?') return 450;
+  if (last === ';' || last === ':') return 380;
+  if (last === ',') return 280;
+  return fallbackMs;
+};
+
+const resolveGapAfterSegmentMs = (segment, fallbackMs) => {
+  if (hasGapOverride) return fallbackMs;
+  const rawOverride = segment?.postGapMs;
+  if (typeof rawOverride === 'number' && Number.isFinite(rawOverride)) {
+    return clampMs(Math.round(rawOverride), 0, 1200);
+  }
+  return getSentenceTerminalGapMs(segment?.text, fallbackMs);
+};
 
 const segmentsJsonPath = getArg('--segments')
   ? path.resolve(getArg('--segments'))
@@ -59,20 +92,23 @@ const segmentsJsonPath = getArg('--segments')
 
 const segmentsRaw = await fs.readFile(segmentsJsonPath, 'utf8');
 const segments = JSON.parse(segmentsRaw);
-const entries = segments
-  .map((segment) => String(segment.id).padStart(3, '0') + '.mp3')
-  .sort();
+const entries = segments.map((segment) => ({
+  id: Number(segment.id),
+  text: segment.text,
+  postGapMs: segment.postGapMs,
+  file: String(segment.id).padStart(3, '0') + '.mp3',
+}));
 
 if (entries.length === 0) {
   throw new Error(`No mp3 segments found in ${segmentsDir}`);
 }
 
 const missing = [];
-for (const file of entries) {
+for (const entry of entries) {
   try {
-    await fs.access(path.join(segmentsDir, file));
+    await fs.access(path.join(segmentsDir, entry.file));
   } catch {
-    missing.push(file);
+    missing.push(entry.file);
   }
 }
 
@@ -86,9 +122,16 @@ const sampleRate = 44100;
 const channelLayout = 'mono';
 let result;
 
-if (gapMs <= 0) {
+const resolvedGapsMs = entries.map((entry, index) => {
+  const isLast = index === entries.length - 1;
+  if (isLast) return 0;
+  return resolveGapAfterSegmentMs(entry, baseGapMs);
+});
+const hasAnyGap = resolvedGapsMs.some((ms) => ms > 0);
+
+if (!hasAnyGap) {
   const concatLines = entries
-    .map((file) => `file '${path.join(segmentsDir, file)}'`)
+    .map((entry) => `file '${path.join(segmentsDir, entry.file)}'`)
     .join('\n');
 
   await fs.writeFile(listPath, concatLines, 'utf8');
@@ -116,17 +159,15 @@ if (gapMs <= 0) {
     {stdio: 'inherit'},
   );
 } else {
-  // Build a filter graph that inserts a short silence between each segment.
+  // Build a filter graph that inserts silence between segments.
   const inputArgs = [];
   const filterParts = [];
   const concatInputs = [];
   let inputIndex = 0;
 
-  const gapSec = gapMs / 1000;
-
   for (let i = 0; i < entries.length; i += 1) {
-    const file = entries[i];
-    const filePath = path.join(segmentsDir, file);
+    const entry = entries[i];
+    const filePath = path.join(segmentsDir, entry.file);
     inputArgs.push('-i', filePath);
     filterParts.push(
       `[${inputIndex}:a]aformat=sample_fmts=fltp:channel_layouts=${channelLayout},aresample=${sampleRate}[a${inputIndex}]`,
@@ -134,8 +175,10 @@ if (gapMs <= 0) {
     concatInputs.push(`[a${inputIndex}]`);
     inputIndex += 1;
 
+    const gapMsForThis = resolvedGapsMs[i] ?? 0;
     const isLast = i === entries.length - 1;
-    if (!isLast) {
+    if (!isLast && gapMsForThis > 0) {
+      const gapSec = gapMsForThis / 1000;
       inputArgs.push(
         '-f',
         'lavfi',
@@ -182,6 +225,7 @@ if (result.status !== 0) {
   throw new Error('ffmpeg failed to merge voiceover segments');
 }
 
-console.log(
-  `Merged ${entries.length} segments into ${outputPath}${gapMs ? ` (gap ${gapMs}ms)` : ''}`,
-);
+const gapLabel = hasGapOverride
+  ? `gap ${baseGapMs}ms`
+  : `smart gap (base ${baseGapMs}ms)`;
+console.log(`Merged ${entries.length} segments into ${outputPath} (${gapLabel})`);

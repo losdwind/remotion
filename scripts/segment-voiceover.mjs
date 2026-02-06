@@ -10,6 +10,7 @@ const defaultSource = path.join(
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
   '1 DeFi Landscape',
+  'source',
   'voiceover-en.md',
 );
 const defaultOutput = path.join(
@@ -17,6 +18,7 @@ const defaultOutput = path.join(
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
   '1 DeFi Landscape',
+  'generated',
   'voiceover-en-segments.json',
 );
 

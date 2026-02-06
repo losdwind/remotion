@@ -21,6 +21,7 @@ const segmentsPath = getArg('--segments')
       'course-1-stablecoin-protocol',
       'Unit 1 Background Foundations',
       '1 DeFi Landscape',
+      'generated',
       'voiceover-en-segments.json',
     );
 
@@ -31,6 +32,7 @@ const captionsPath = getArg('--out')
       'course-1-stablecoin-protocol',
       'Unit 1 Background Foundations',
       '1 DeFi Landscape',
+      'generated',
       'captions',
       'lines.json',
     );
@@ -42,18 +44,44 @@ const segmentsDir = getArg('--audio-dir')
       'course-1-stablecoin-protocol',
       'Unit 1 Background Foundations',
       '1 DeFi Landscape',
+      'generated',
       'audio',
       'segments',
     );
 
 const fps = Number(getArg('--fps') ?? 30);
-const DEFAULT_GAP_MS = 250;
+const DEFAULT_GAP_MS = 400;
 const gapMsRaw = getArg('--gap-ms');
 const envGapMsRaw = process.env.HQ_SEGMENT_GAP_MS;
-const gapMs = Math.max(
+const hasGapOverride = gapMsRaw !== null;
+const baseGapMs = Math.max(
   0,
   Number(gapMsRaw ?? envGapMsRaw ?? DEFAULT_GAP_MS) || 0,
 );
+
+const clampMs = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const getSentenceTerminalGapMs = (text, fallbackMs) => {
+  if (!text) return fallbackMs;
+  let trimmed = String(text).trim();
+  if (!trimmed) return fallbackMs;
+  trimmed = trimmed.replace(/[\s"'\u201D\u2019)\]}]+$/g, '');
+  const last = trimmed.at(-1);
+  if (!last) return fallbackMs;
+  if (last === '.' || last === '!' || last === '?') return 450;
+  if (last === ';' || last === ':') return 380;
+  if (last === ',') return 280;
+  return fallbackMs;
+};
+
+const resolveGapAfterSegmentMs = (segment, fallbackMs) => {
+  if (hasGapOverride) return fallbackMs;
+  const rawOverride = segment?.postGapMs;
+  if (typeof rawOverride === 'number' && Number.isFinite(rawOverride)) {
+    return clampMs(Math.round(rawOverride), 0, 1200);
+  }
+  return getSentenceTerminalGapMs(segment?.text, fallbackMs);
+};
 
 const segmentsRaw = await fs.readFile(segmentsPath, 'utf8');
 const segments = JSON.parse(segmentsRaw);
@@ -313,8 +341,9 @@ for (let segmentIndex = 0; segmentIndex < segments.length; segmentIndex += 1) {
 
   cursorMs = endMs;
   const isLast = segmentIndex === segments.length - 1;
-  if (!isLast && gapMs) {
-    cursorMs += gapMs;
+  if (!isLast) {
+    const gapAfterMs = resolveGapAfterSegmentMs(segment, baseGapMs);
+    if (gapAfterMs) cursorMs += gapAfterMs;
   }
 }
 
