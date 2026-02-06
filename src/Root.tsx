@@ -1,6 +1,6 @@
 import {Composition, Folder} from 'remotion';
 import {Cover} from './components/Cover';
-import {lessonRegistry} from './courses/registry';
+import {lessonRegistry} from './lesson-registry';
 
 const WIDTH = 1920;
 const HEIGHT = 1080;
@@ -42,6 +42,7 @@ export const RemotionRoot: React.FC = () => {
                     titleLines: entry.config.cover.titleLines,
                     badgeLabel: entry.config.cover.badgeLabel,
                     badgeMeta: entry.config.cover.badgeMeta,
+                    artFile: entry.config.cover.artFile,
                   }}
                 />,
               );

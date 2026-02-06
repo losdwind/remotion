@@ -6,6 +6,7 @@ export type LessonCoverConfig = {
   titleLines: string[];
   badgeLabel: string;
   badgeMeta: string;
+  artFile?: string;
 };
 
 export type LessonAssets = {

@@ -11,6 +11,7 @@ import {
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
+const coursesRoot = path.join(repoRoot, 'courses');
 
 const args = process.argv.slice(2);
 const getArg = (flag) => {
@@ -22,26 +23,20 @@ const getArg = (flag) => {
 const audioPath = getArg('--audio')
   ? path.resolve(getArg('--audio'))
   : path.join(
-      repoRoot,
-      'remotion',
-      'public',
-      'courses',
+      coursesRoot,
       'course-1-stablecoin-protocol',
-      'unit-1',
-      'lesson-1-defi-landscape',
+      'Unit 1 Background Foundations',
+      '1 DeFi Landscape',
       'audio',
       'voiceover.mp3',
     );
 const outputPath = getArg('--out')
   ? path.resolve(getArg('--out'))
   : path.join(
-      repoRoot,
-      'remotion',
-      'public',
-      'courses',
+      coursesRoot,
       'course-1-stablecoin-protocol',
-      'unit-1',
-      'lesson-1-defi-landscape',
+      'Unit 1 Background Foundations',
+      '1 DeFi Landscape',
       'captions',
       'transcription.json',
     );
@@ -86,19 +81,15 @@ const lastEndMs = captions.reduce(
 );
 const durationInFrames = Math.max(1, Math.ceil((lastEndMs / 1000) * fps));
 
-const publicRoot = path.join(repoRoot, 'remotion', 'public');
 const captionsRelPath = path
-  .relative(publicRoot, outputPath)
+  .relative(coursesRoot, outputPath)
   .split(path.sep)
   .join('/');
 const configPath = path.join(
-  repoRoot,
-  'remotion',
-  'src',
-  'courses',
+  coursesRoot,
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
-  '1 DeFi landscape',
+  '1 DeFi Landscape',
   'lesson.config.ts',
 );
 const configContents = await fs.readFile(configPath, 'utf8');

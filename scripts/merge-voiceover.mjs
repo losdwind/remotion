@@ -5,36 +5,36 @@ import {spawnSync} from 'node:child_process';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
+const coursesRoot = path.join(repoRoot, 'courses');
 const segmentsDir = path.join(
-  repoRoot,
-  'remotion',
-  'public',
+  coursesRoot,
+  'course-1-stablecoin-protocol',
+  'Unit 1 Background Foundations',
+  '1 DeFi Landscape',
   'audio',
-  'voiceover',
   'segments',
 );
 const defaultSegmentsJson = path.join(
-  repoRoot,
-  'Syllabus',
+  coursesRoot,
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
-  '1 DeFi landscape',
+  '1 DeFi Landscape',
   'voiceover-en-segments.json',
 );
 const outputPath = path.join(
-  repoRoot,
-  'remotion',
-  'public',
+  coursesRoot,
+  'course-1-stablecoin-protocol',
+  'Unit 1 Background Foundations',
+  '1 DeFi Landscape',
   'audio',
-  'voiceover',
-  'defi-voiceover.mp3',
+  'voiceover.mp3',
 );
 const listPath = path.join(
-  repoRoot,
-  'remotion',
-  'public',
+  coursesRoot,
+  'course-1-stablecoin-protocol',
+  'Unit 1 Background Foundations',
+  '1 DeFi Landscape',
   'audio',
-  'voiceover',
   'segments',
   'concat.txt',
 );

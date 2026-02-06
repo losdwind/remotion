@@ -5,6 +5,7 @@ import {spawnSync} from 'node:child_process';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
+const coursesRoot = path.join(repoRoot, 'courses');
 
 const args = process.argv.slice(2);
 const getArg = (flag) => {
@@ -16,24 +17,20 @@ const getArg = (flag) => {
 const segmentsPath = getArg('--segments')
   ? path.resolve(getArg('--segments'))
   : path.join(
-      repoRoot,
-      'Syllabus',
+      coursesRoot,
       'course-1-stablecoin-protocol',
       'Unit 1 Background Foundations',
-      '1 DeFi landscape',
+      '1 DeFi Landscape',
       'voiceover-en-segments.json',
     );
 
 const captionsPath = getArg('--out')
   ? path.resolve(getArg('--out'))
   : path.join(
-      repoRoot,
-      'remotion',
-      'public',
-      'courses',
+      coursesRoot,
       'course-1-stablecoin-protocol',
-      'unit-1',
-      'lesson-1-defi-landscape',
+      'Unit 1 Background Foundations',
+      '1 DeFi Landscape',
       'captions',
       'lines.json',
     );
@@ -41,13 +38,10 @@ const captionsPath = getArg('--out')
 const segmentsDir = getArg('--audio-dir')
   ? path.resolve(getArg('--audio-dir'))
   : path.join(
-      repoRoot,
-      'remotion',
-      'public',
-      'courses',
+      coursesRoot,
       'course-1-stablecoin-protocol',
-      'unit-1',
-      'lesson-1-defi-landscape',
+      'Unit 1 Background Foundations',
+      '1 DeFi Landscape',
       'audio',
       'segments',
     );
@@ -316,19 +310,15 @@ await fs.mkdir(path.dirname(captionsPath), {recursive: true});
 await fs.writeFile(captionsPath, JSON.stringify(captions, null, 2), 'utf8');
 
 const durationInFrames = Math.max(1, Math.ceil((cursorMs / 1000) * fps));
-const publicRoot = path.join(repoRoot, 'remotion', 'public');
 const captionsRelPath = path
-  .relative(publicRoot, captionsPath)
+  .relative(coursesRoot, captionsPath)
   .split(path.sep)
   .join('/');
 const configPath = path.join(
-  repoRoot,
-  'remotion',
-  'src',
-  'courses',
+  coursesRoot,
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
-  '1 DeFi landscape',
+  '1 DeFi Landscape',
   'lesson.config.ts',
 );
 const configContents = await fs.readFile(configPath, 'utf8');

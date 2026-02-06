@@ -6,21 +6,20 @@ import textToSpeech from '@google-cloud/text-to-speech';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
+const coursesRoot = path.join(repoRoot, 'courses');
 
 const defaultSegments = path.join(
-  repoRoot,
-  'Syllabus',
+  coursesRoot,
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
-  '1 DeFi landscape',
+  '1 DeFi Landscape',
   'voiceover-en-segments.json',
 );
 const defaultConfig = path.join(
-  repoRoot,
-  'Syllabus',
+  coursesRoot,
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
-  '1 DeFi landscape',
+  '1 DeFi Landscape',
   'voiceover-en-tts-config.json',
 );
 

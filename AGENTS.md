@@ -4,7 +4,7 @@
 ## 字幕生成流程约定
 - `lines.json` 必须采用上述“短句优先”风格，不允许按分段一段一行导致行数过长或过短。
 - 使用 `remotion/scripts/build-line-captions.mjs` 生成 `lines.json`，按句号优先、语义块次之的规则切分。
-- 默认分段来源优先使用 `remotion/src/courses/.../voiceover-en-segments.json`，避免依赖 `Syllabus/...` 路径。
+- 默认分段来源优先使用 `courses/.../voiceover-en-segments.json`，避免依赖 `Syllabus/...` 路径。
 - 行长目标：相邻行尽量均衡，避免极端长短；若需要调整，优先调整脚本里的 `MIN_TOKENS / TARGET_TOKENS / MAX_TOKENS` 参数。
 
 ## 脚本质量检查（HackQuest 高阶课程）

@@ -1,7 +1,7 @@
 import type {ComponentType} from 'react';
 import type {LessonConfig} from './lesson-config';
-import {DefiLandscapeZh} from './course-1-stablecoin-protocol/Unit 1 Background Foundations/1 DeFi landscape/DefiLandscapeZh';
-import {defiLandscapeConfig} from './course-1-stablecoin-protocol/Unit 1 Background Foundations/1 DeFi landscape/lesson.config';
+import {DefiLandscapeZh} from '../../courses/course-1-stablecoin-protocol/Unit 1 Background Foundations/1 DeFi Landscape/DefiLandscapeZh';
+import {defiLandscapeConfig} from '../../courses/course-1-stablecoin-protocol/Unit 1 Background Foundations/1 DeFi Landscape/lesson.config';
 
 export type LessonRegistryEntry = {
   config: LessonConfig;

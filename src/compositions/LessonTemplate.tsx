@@ -19,7 +19,7 @@ import type {
   LessonBlock,
   LessonBlockContext,
   SectionPanelSection,
-} from '../courses/lesson-config';
+} from '../lesson-config';
 
 type LessonTemplateAudio = {
   src?: string | null;
