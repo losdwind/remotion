@@ -7,6 +7,8 @@ export type LessonCoverConfig = {
   badgeLabel: string;
   badgeMeta: string;
   artFile?: string;
+  nextLessonLabel?: string;
+  nextLessonTitle?: string;
 };
 
 export type LessonAssets = {
@@ -132,5 +134,6 @@ export type LessonConfig = {
   accentColor: string;
   assets: LessonAssets;
   cover: LessonCoverConfig;
+  outro?: LessonCoverConfig;
   blocks: LessonBlock[];
 };

@@ -6,6 +6,34 @@ const WIDTH = 1920;
 const HEIGHT = 1080;
 
 export const RemotionRoot: React.FC = () => {
+  const nextById = lessonRegistry.reduce<
+    Record<string, {label: string; title: string} | null>
+  >((acc, entry) => {
+    const courseEntries = lessonRegistry.filter(
+      (item) => item.config.courseId === entry.config.courseId,
+    );
+    const currentIndex = courseEntries.indexOf(entry);
+    const nextEntry = courseEntries[currentIndex + 1];
+
+    if (!nextEntry) {
+      acc[entry.config.id] = null;
+      return acc;
+    }
+
+    const match = nextEntry.config.lessonId.match(/lesson-(\d+)/i);
+    const fallbackNumber = currentIndex + 2;
+    const nextNumber = match ? Number(match[1]) : fallbackNumber;
+    const nextLabel = Number.isFinite(nextNumber)
+      ? `Lesson ${nextNumber}`
+      : `Lesson ${fallbackNumber}`;
+
+    acc[entry.config.id] = {
+      label: nextLabel,
+      title: nextEntry.config.title,
+    };
+    return acc;
+  }, {});
+
   const grouped = lessonRegistry.reduce<Record<string, typeof lessonRegistry>>(
     (acc, entry) => {
       const key = entry.folder ?? entry.config.courseId ?? 'lessons';
@@ -24,9 +52,23 @@ export const RemotionRoot: React.FC = () => {
             const coverFrames = entry.config.cover.enabled
               ? entry.config.cover.durationFrames
               : 0;
-            const totalFrames = entry.config.durationInFrames + coverFrames;
+            const outroFrames = entry.config.outro?.enabled
+              ? entry.config.outro.durationFrames
+              : 0;
+            const totalFrames =
+              entry.config.durationInFrames + coverFrames + outroFrames;
 
             const compositions = [];
+            const nextMeta = nextById[entry.config.id] ?? null;
+            const defaultProps = {
+              ...entry.defaultProps,
+              ...(nextMeta
+                ? {
+                    nextLessonLabel: nextMeta.label,
+                    nextLessonTitle: nextMeta.title,
+                  }
+                : {}),
+            };
 
             if (entry.config.cover.enabled) {
               compositions.push(
@@ -57,7 +99,7 @@ export const RemotionRoot: React.FC = () => {
                 width={WIDTH}
                 height={HEIGHT}
                 durationInFrames={totalFrames}
-                defaultProps={entry.defaultProps}
+                defaultProps={defaultProps}
               />,
             );
 
