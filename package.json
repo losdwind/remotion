@@ -11,7 +11,8 @@
     "segments": "bun scripts/segment-voiceover.mjs",
     "tts:google": "bun scripts/tts-google.mjs",
     "merge:voiceover": "bun scripts/merge-voiceover.mjs",
-    "transcribe:voiceover": "bun scripts/transcribe-voiceover.mjs"
+    "transcribe:voiceover": "bun scripts/transcribe-voiceover.mjs",
+    "segments:timings": "bun scripts/build-segment-timings.mjs"
   },
   "dependencies": {
     "@google-cloud/text-to-speech": "^5.1.0",

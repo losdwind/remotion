@@ -24,10 +24,8 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         bottom: 60,
         height: 12,
         borderRadius: 999,
-        backgroundColor: colors.panel,
-        border: `2px solid ${colors.border}`,
+        backgroundColor: 'rgba(255, 255, 255, 0.3)',
         overflow: 'hidden',
-        boxShadow: `0 10px 24px ${colors.shadow}`,
       }}
     >
       <div

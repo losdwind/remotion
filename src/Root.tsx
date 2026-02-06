@@ -81,10 +81,16 @@ export const RemotionRoot: React.FC = () => {
                   height={HEIGHT}
                   durationInFrames={Math.max(1, coverFrames)}
                   defaultProps={{
+                    courseLabel: entry.config.cover.courseLabel,
+                    unitLabel: entry.config.cover.unitLabel,
+                    lessonLabel: entry.config.cover.lessonLabel,
+                    lessonTitle: entry.config.cover.lessonTitle,
+                    heroFile: entry.config.cover.heroFile,
+                    brandLogoFile: entry.config.cover.brandLogoFile,
+                    brandWordmarkFile: entry.config.cover.brandWordmarkFile,
                     titleLines: entry.config.cover.titleLines,
                     badgeLabel: entry.config.cover.badgeLabel,
                     badgeMeta: entry.config.cover.badgeMeta,
-                    artFile: entry.config.cover.artFile,
                   }}
                 />,
               );

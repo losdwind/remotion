@@ -3,9 +3,16 @@ import type {ComponentType} from 'react';
 export type LessonCoverConfig = {
   enabled: boolean;
   durationFrames: number;
-  titleLines: string[];
-  badgeLabel: string;
-  badgeMeta: string;
+  courseLabel?: string;
+  unitLabel?: string;
+  lessonLabel?: string;
+  lessonTitle?: string;
+  heroFile?: string;
+  brandLogoFile?: string;
+  brandWordmarkFile?: string;
+  titleLines?: string[];
+  badgeLabel?: string;
+  badgeMeta?: string;
   artFile?: string;
   nextLessonLabel?: string;
   nextLessonTitle?: string;
@@ -15,6 +22,8 @@ export type LessonAssets = {
   audio: string;
   captions: string;
   coverHero?: string;
+  storyboard?: string;
+  storyboardTimings?: string;
 };
 
 export type SectionPanelSection = {
@@ -35,6 +44,7 @@ export type HeaderBlock = LessonBlockBase & {
     unitLabel: string;
     lessonTitle: string;
     courseLabel: string;
+    lessonLabel?: string;
   };
 };
 
@@ -84,6 +94,18 @@ export type ChartBlock = LessonBlockBase & {
   };
 };
 
+export type AssetStoryboardBlock = LessonBlockBase & {
+  type: 'assetStoryboard';
+  props: {
+    assetsFile: string;
+    timingsFile?: string;
+    defaultDurationMs?: number;
+    watch?: boolean;
+    watchIntervalMs?: number;
+    components?: Record<string, ComponentType<any>>;
+  };
+};
+
 export type FormulaBlock = LessonBlockBase & {
   type: 'formula';
   props: {
@@ -110,6 +132,7 @@ export type LessonBlock =
   | SectionPanelBlock
   | CaptionsBlock
   | ProgressBarBlock
+  | AssetStoryboardBlock
   | ChartBlock
   | FormulaBlock
   | CustomBlock;

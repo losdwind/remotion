@@ -134,10 +134,8 @@ const CaptionRenderer: React.FC<CaptionRendererProps> = ({captions}) => {
         style={{
           maxWidth,
           padding: `22px ${paddingX}px`,
-          borderRadius: 20,
+          borderRadius: 12,
           backgroundColor: colors.panel,
-          border: `2px solid ${colors.border}`,
-          boxShadow: `0 18px 36px ${colors.shadow}`,
           textAlign: 'center',
           color: colors.text,
           fontFamily: fonts.body,

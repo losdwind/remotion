@@ -10,16 +10,13 @@ import {
 } from 'remotion';
 import {Audio} from '@remotion/media';
 import {Background} from '../components/Background';
+import {AssetStoryboard} from '../components/AssetStoryboard';
 import {CaptionLayer} from '../components/CaptionLayer';
+import {ChartCard} from '../components/ChartCard';
 import {ProgressBar} from '../components/ProgressBar';
 import {SectionPanel} from '../components/SectionPanel';
 import {colors, fonts} from '../theme';
-import type {
-  ChartSeriesItem,
-  LessonBlock,
-  LessonBlockContext,
-  SectionPanelSection,
-} from '../lesson-config';
+import type {LessonBlock, LessonBlockContext, SectionPanelSection} from '../lesson-config';
 
 type LessonTemplateAudio = {
   src?: string | null;
@@ -42,7 +39,8 @@ const HeaderBlockView: React.FC<{
   unitLabel: string;
   lessonTitle: string;
   courseLabel: string;
-}> = ({unitLabel, lessonTitle, courseLabel}) => {
+  lessonLabel?: string;
+}> = ({unitLabel, lessonTitle, courseLabel, lessonLabel}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const headerReveal = spring({frame, fps, config: {damping: 200}});
@@ -53,47 +51,63 @@ const HeaderBlockView: React.FC<{
     <div
       style={{
         position: 'absolute',
-        left: 80,
-        top: 70,
+        right: 80,
+        top: 36,
         display: 'flex',
         flexDirection: 'column',
-        gap: 14,
+        alignItems: 'flex-end',
+        gap: 6,
         transform: `translateY(${headerTranslate}px)`,
         opacity: headerOpacity,
       }}
     >
+      {lessonLabel ? (
+        <span
+          style={{
+            padding: '4px 10px',
+            borderRadius: 999,
+            backgroundColor: colors.accent,
+            border: `1px solid ${colors.border}`,
+            fontFamily: fonts.body,
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: colors.text,
+          }}
+        >
+          {lessonLabel}
+        </span>
+      ) : null}
       <div
         style={{
-          fontFamily: fonts.display,
-          fontSize: 22,
-          fontWeight: 600,
-          color: colors.muted,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: 2,
+          fontFamily: fonts.body,
           textTransform: 'uppercase',
           letterSpacing: '0.16em',
         }}
       >
-        {unitLabel}
-      </div>
-      <div
-        style={{
-          fontFamily: fonts.display,
-          fontSize: 56,
-          fontWeight: 700,
-          color: colors.text,
-          textShadow: '0 12px 32px rgba(0, 0, 0, 0.35)',
-        }}
-      >
-        {lessonTitle}
-      </div>
-      <div
-        style={{
-          fontFamily: fonts.body,
-          fontSize: 24,
-          fontWeight: 500,
-          color: colors.muted,
-        }}
-      >
-        {courseLabel}
+        <span
+          style={{
+            fontSize: 12,
+            fontWeight: 600,
+            color: colors.text,
+          }}
+        >
+          {courseLabel}
+        </span>
+        <span
+          style={{
+            fontSize: 11,
+            fontWeight: 600,
+            color: colors.muted,
+          }}
+        >
+          {unitLabel}
+        </span>
       </div>
     </div>
   );
@@ -140,105 +154,6 @@ const ProgressBarBlockView: React.FC<{
   const progress = durationFrames === 0 ? 0 : frame / durationFrames;
 
   return <ProgressBar progress={progress} accentColor={accentColor} />;
-};
-
-const ChartBlockView: React.FC<{
-  title: string;
-  series: ChartSeriesItem[];
-  maxValue?: number;
-  accentColor: string;
-  position?: {left: number; top: number};
-  size?: {width: number; height: number};
-}> = ({
-  title,
-  series,
-  maxValue,
-  accentColor,
-  position,
-  size,
-}) => {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const reveal = spring({frame, fps, config: {damping: 200}});
-  const width = size?.width ?? 520;
-  const height = size?.height ?? 280;
-  const barAreaHeight = height - 90;
-  const resolvedMax = Math.max(
-    1,
-    maxValue ?? Math.max(...series.map((item) => item.value)),
-  );
-
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        left: position?.left ?? 80,
-        top: position?.top ?? 520,
-        width,
-        height,
-        padding: '20px 24px',
-        borderRadius: 24,
-        backgroundColor: colors.panel,
-        border: '1px solid rgba(255, 255, 255, 0.12)',
-        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.35)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 16,
-      }}
-    >
-      <div
-        style={{
-          fontFamily: fonts.display,
-          fontSize: 20,
-          fontWeight: 700,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          color: colors.muted,
-        }}
-      >
-        {title}
-      </div>
-      <div style={{display: 'flex', gap: 18, alignItems: 'flex-end'}}>
-        {series.map((item) => {
-          const ratio = Math.min(1, item.value / resolvedMax);
-          const barHeight = Math.max(8, ratio * barAreaHeight * reveal);
-          return (
-            <div
-              key={item.label}
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 10,
-              }}
-            >
-              <div
-                style={{
-                  width: '100%',
-                  height: barHeight,
-                  borderRadius: 12,
-                  background: `linear-gradient(180deg, ${accentColor}, rgba(255, 255, 255, 0.1))`,
-                  boxShadow: `0 10px 30px ${accentColor}55`,
-                }}
-              />
-              <div
-                style={{
-                  fontFamily: fonts.body,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: colors.text,
-                  textAlign: 'center',
-                }}
-              >
-                {item.label}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
 };
 
 const FormulaBlockView: React.FC<{
@@ -341,6 +256,7 @@ export const LessonTemplate: React.FC<LessonTemplateProps> = ({
             unitLabel={block.props.unitLabel}
             lessonTitle={block.props.lessonTitle}
             courseLabel={block.props.courseLabel}
+            lessonLabel={block.props.lessonLabel}
           />
         );
       case 'sectionPanel':
@@ -360,9 +276,21 @@ export const LessonTemplate: React.FC<LessonTemplateProps> = ({
             accentColor={context.accentColor ?? colors.accent}
           />
         );
+      case 'assetStoryboard':
+        return (
+          <AssetStoryboard
+            assetsFile={block.props.assetsFile}
+            timingsFile={block.props.timingsFile}
+            defaultDurationMs={block.props.defaultDurationMs}
+            watch={block.props.watch}
+            watchIntervalMs={block.props.watchIntervalMs}
+            components={block.props.components}
+            context={context}
+          />
+        );
       case 'chart':
         return (
-          <ChartBlockView
+          <ChartCard
             title={block.props.title}
             series={block.props.series}
             maxValue={block.props.maxValue}

@@ -47,6 +47,13 @@ const segmentsDir = getArg('--audio-dir')
     );
 
 const fps = Number(getArg('--fps') ?? 30);
+const DEFAULT_GAP_MS = 250;
+const gapMsRaw = getArg('--gap-ms');
+const envGapMsRaw = process.env.HQ_SEGMENT_GAP_MS;
+const gapMs = Math.max(
+  0,
+  Number(gapMsRaw ?? envGapMsRaw ?? DEFAULT_GAP_MS) || 0,
+);
 
 const segmentsRaw = await fs.readFile(segmentsPath, 'utf8');
 const segments = JSON.parse(segmentsRaw);
@@ -262,7 +269,8 @@ const splitText = (text) => {
 let cursorMs = 0;
 const captions = [];
 
-for (const segment of segments) {
+for (let segmentIndex = 0; segmentIndex < segments.length; segmentIndex += 1) {
+  const segment = segments[segmentIndex];
   const fileName = `${String(segment.id).padStart(3, '0')}.mp3`;
   const filePath = path.join(segmentsDir, fileName);
   const durationMs = getDurationMs(filePath);
@@ -304,6 +312,10 @@ for (const segment of segments) {
   }
 
   cursorMs = endMs;
+  const isLast = segmentIndex === segments.length - 1;
+  if (!isLast && gapMs) {
+    cursorMs += gapMs;
+  }
 }
 
 await fs.mkdir(path.dirname(captionsPath), {recursive: true});
