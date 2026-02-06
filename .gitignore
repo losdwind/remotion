@@ -3,7 +3,6 @@ node_modules/
 out/
 client_secret_*.json
 gen-lang-client-*.json
-public
 # System
 .DS_Store
 *.log
