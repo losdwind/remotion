@@ -18,5 +18,13 @@ export const lessonManifest: LessonManifestEntry[] = [
     "width": 1920,
     "height": 1080,
     "durationInFrames": 13244
+  },
+  {
+    "id": "demo-lesson-all-formats",
+    "metaFile": "demo-course/demo-unit/demo-lesson-all-formats/source/lesson.meta.json",
+    "fps": 30,
+    "width": 1920,
+    "height": 1080,
+    "durationInFrames": 4650
   }
 ];
