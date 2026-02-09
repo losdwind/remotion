@@ -22,6 +22,7 @@ import {colors, fonts} from '../theme';
 import type {LessonBlockContext, SectionPanelSection} from '../lesson-config';
 import {storyboardComponentsRegistry} from '../storyboard-components-registry';
 import {LessonWithCover} from './LessonWithCover';
+import {resolveLessonPublicPath} from '../lib/lesson-paths';
 
 type LessonMeta = {
   schema_version: string;
@@ -236,6 +237,26 @@ export const LessonFromScript: React.FC<LessonFromScriptProps> = ({
   const resolvedOutroFrames = outroDurationFrames ?? meta.outro?.durationFrames ?? 1;
 
   const scriptFile = meta.scriptFile ?? deriveScriptFileFromMeta(metaFile);
+  const resolvedScriptFile =
+    resolveLessonPublicPath(metaFile, scriptFile) ?? scriptFile;
+  const resolvedTimingsFile =
+    resolveLessonPublicPath(metaFile, meta.assets.segmentTimings) ??
+    meta.assets.segmentTimings;
+  const resolvedCaptionsFile =
+    resolveLessonPublicPath(metaFile, meta.assets.captionsLines) ??
+    meta.assets.captionsLines;
+  const resolvedAudioMerged =
+    resolveLessonPublicPath(metaFile, meta.assets.audioMerged) ??
+    meta.assets.audioMerged;
+  const resolvedCoverHero =
+    resolveLessonPublicPath(metaFile, meta.cover?.heroFile) ??
+    meta.cover?.heroFile;
+  const resolvedOutroHero =
+    resolveLessonPublicPath(metaFile, meta.outro?.heroFile) ??
+    meta.outro?.heroFile;
+  const resolvedOutroArt =
+    resolveLessonPublicPath(metaFile, meta.outro?.artFile) ??
+    meta.outro?.artFile;
 
   return (
     <LessonWithCover
@@ -249,7 +270,7 @@ export const LessonFromScript: React.FC<LessonFromScriptProps> = ({
           unitLabel={meta.unitLabel}
           lessonLabel={meta.cover?.lessonLabel}
           lessonTitle={meta.cover?.lessonTitle ?? meta.title}
-          heroFile={meta.cover?.heroFile}
+          heroFile={resolvedCoverHero ?? undefined}
           brandLogoFile={meta.cover?.brandLogoFile}
           brandWordmarkFile={meta.cover?.brandWordmarkFile}
           accentColor={accentColor}
@@ -262,13 +283,13 @@ export const LessonFromScript: React.FC<LessonFromScriptProps> = ({
             unitLabel={meta.unitLabel}
             lessonLabel={meta.outro.lessonLabel}
             lessonTitle={meta.outro.lessonTitle ?? meta.title}
-            heroFile={meta.outro.heroFile}
+            heroFile={resolvedOutroHero ?? undefined}
             brandLogoFile={meta.outro.brandLogoFile}
             brandWordmarkFile={meta.outro.brandWordmarkFile}
             titleLines={meta.outro.titleLines}
             badgeLabel={meta.outro.badgeLabel}
             badgeMeta={meta.outro.badgeMeta}
-            artFile={meta.outro.artFile}
+            artFile={resolvedOutroArt ?? undefined}
             accentColor={accentColor}
             nextLessonLabel={meta.outro.nextLessonLabel}
             nextLessonTitle={meta.outro.nextLessonTitle}
@@ -280,10 +301,13 @@ export const LessonFromScript: React.FC<LessonFromScriptProps> = ({
         <LessonFromScriptContent
           meta={meta}
           metaFile={metaFile}
-          scriptFile={scriptFile}
+          scriptFile={resolvedScriptFile}
           accentColor={accentColor}
           voiceoverVolume={voiceoverVolume}
           voiceoverFadeSec={voiceoverFadeSec}
+          timingsFile={resolvedTimingsFile}
+          captionsFile={resolvedCaptionsFile}
+          audioMergedFile={resolvedAudioMerged}
           contentDurationFrames={contentDurationFrames}
         />
       )}
@@ -295,13 +319,20 @@ const LessonFromScriptContent: React.FC<{
   meta: LessonMeta;
   metaFile: string;
   scriptFile: string;
+  timingsFile: string;
+  captionsFile: string;
+  audioMergedFile: string;
   accentColor: string;
   voiceoverVolume: number;
   voiceoverFadeSec: number;
   contentDurationFrames: number;
 }> = ({
   meta,
+  metaFile,
   scriptFile,
+  timingsFile,
+  captionsFile,
+  audioMergedFile,
   accentColor,
   voiceoverVolume,
   voiceoverFadeSec,
@@ -312,7 +343,7 @@ const LessonFromScriptContent: React.FC<{
   const voiceoverFadeFrames = Math.max(1, voiceoverFadeSec * fps);
 
   const voiceoverGain = useMemo(() => {
-    if (!meta.assets?.audioMerged) return () => 0;
+    if (!audioMergedFile) return () => 0;
     return (f: number) => {
       const fadeIn = interpolate(
         f,
@@ -336,7 +367,7 @@ const LessonFromScriptContent: React.FC<{
     };
   }, [
     durationInFrames,
-    meta.assets?.audioMerged,
+    audioMergedFile,
     voiceoverFadeFrames,
     voiceoverVolume,
   ]);
@@ -355,18 +386,19 @@ const LessonFromScriptContent: React.FC<{
     <AbsoluteFill style={{fontFamily: fonts.body, color: colors.text}}>
       <Background />
 
-      {meta.assets.audioMerged ? (
+      {audioMergedFile ? (
         <Audio
-          src={staticFile(meta.assets.audioMerged)}
+          src={staticFile(audioMergedFile)}
           volume={voiceoverGain(frame)}
         />
       ) : null}
 
       <SegmentStoryboard
         scriptFile={scriptFile}
-        timingsFile={meta.assets.segmentTimings}
+        timingsFile={timingsFile}
         components={storyboardComponentsRegistry}
         context={context}
+        metaFile={metaFile}
       />
 
       {meta.sections?.length ? (
@@ -384,7 +416,7 @@ const LessonFromScriptContent: React.FC<{
         lessonLabel={meta.cover?.lessonLabel}
       />
 
-      <CaptionLayer captionsFile={meta.assets.captionsLines} />
+      <CaptionLayer captionsFile={captionsFile} />
 
       <ProgressBar
         progress={contentDurationFrames === 0 ? 0 : frame / contentDurationFrames}

@@ -2,6 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
+import {resolveMetaFileAbsPath} from './lib/resolve-meta-path.mjs';
+
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
 const coursesRoot = path.join(repoRoot, 'courses');
@@ -47,7 +49,13 @@ for (const abs of files) {
   let contentFrames = 1;
   const timingsRel = meta.assets?.segmentTimings;
   if (typeof timingsRel === 'string' && timingsRel.trim()) {
-    const timingsAbs = path.join(coursesRoot, timingsRel);
+    const timingsAbs =
+      resolveMetaFileAbsPath({
+        repoRoot,
+        coursesRoot,
+        metaAbsPath: abs,
+        value: timingsRel,
+      }) ?? path.join(coursesRoot, timingsRel);
     try {
       const timingsRaw = await fs.readFile(timingsAbs, 'utf8');
       const timings = JSON.parse(timingsRaw);

@@ -3,6 +3,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 import {parseScriptMd} from './lib/parse-script-md.mjs';
+import {resolveDefaultLessonRoot} from './lib/default-lesson-root.mjs';
+import {resolveMetaFileAbsPath} from './lib/resolve-meta-path.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
@@ -15,12 +17,7 @@ const getArg = (flag) => {
   return args[index + 1] ?? null;
 };
 
-const defaultLessonRoot = path.join(
-  coursesRoot,
-  'course-1-stablecoin-protocol',
-  'Unit 1 Background Foundations',
-  '1 DeFi Landscape',
-);
+const defaultLessonRoot = await resolveDefaultLessonRoot(coursesRoot);
 
 const lessonRoot = path.resolve(getArg('--lesson-root') ?? defaultLessonRoot);
 
@@ -56,7 +53,13 @@ if (scriptSet.size !== scriptIds.length) {
   throw new Error(`Duplicate segment ids in ${scriptPath}`);
 }
 
-const timingsPath = path.join(coursesRoot, meta.assets.segmentTimings);
+const timingsPath =
+  resolveMetaFileAbsPath({
+    repoRoot,
+    coursesRoot,
+    metaAbsPath: metaPath,
+    value: meta.assets.segmentTimings,
+  }) ?? path.join(coursesRoot, meta.assets.segmentTimings);
 const timings = JSON.parse(await fs.readFile(timingsPath, 'utf8'));
 const timingIds = (Array.isArray(timings) ? timings : []).map((t) => Number(t.id));
 const timingSet = new Set(timingIds);

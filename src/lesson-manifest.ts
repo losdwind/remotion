@@ -13,7 +13,7 @@ export type LessonManifestEntry = {
 export const lessonManifest: LessonManifestEntry[] = [
   {
     "id": "defi-landscape",
-    "metaFile": "course-1-stablecoin-protocol/Unit 1 Background Foundations/1 DeFi Landscape/source/lesson.meta.json",
+    "metaFile": "course-1-stablecoin-protocol/unit-1-background-foundations/1-defi-landscape/source/lesson.meta.json",
     "fps": 30,
     "width": 1920,
     "height": 1080,

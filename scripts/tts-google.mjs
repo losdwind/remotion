@@ -4,16 +4,13 @@ import {fileURLToPath} from 'node:url';
 import process from 'node:process';
 import textToSpeech from '@google-cloud/text-to-speech';
 
+import {resolveDefaultLessonRoot} from './lib/default-lesson-root.mjs';
+
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
 const coursesRoot = path.join(repoRoot, 'courses');
 
-const defaultLessonRoot = path.join(
-  coursesRoot,
-  'course-1-stablecoin-protocol',
-  'Unit 1 Background Foundations',
-  '1 DeFi Landscape',
-);
+const defaultLessonRoot = await resolveDefaultLessonRoot(coursesRoot);
 
 const args = process.argv.slice(2);
 const getArg = (flag) => {
@@ -87,9 +84,17 @@ if (listVoices) {
 const configRaw = await fs.readFile(configPath, 'utf8');
 const config = JSON.parse(configRaw);
 
-const outputDir = path.isAbsolute(config.outputDir)
-  ? config.outputDir
-  : path.join(repoRoot, config.outputDir);
+const configDir = path.dirname(configPath);
+const lessonRootFromConfig = path.resolve(configDir, '..');
+const outputDirRaw = String(config.outputDir ?? '').trim();
+if (!outputDirRaw) {
+  throw new Error(`Missing outputDir in ${configPath}`);
+}
+const outputDir = path.isAbsolute(outputDirRaw)
+  ? outputDirRaw
+  : outputDirRaw.replace(/\\/g, '/').startsWith('courses/')
+    ? path.join(repoRoot, outputDirRaw)
+    : path.join(lessonRootFromConfig, outputDirRaw);
 
 if (!config.voiceName) {
   console.error('Missing voiceName in config. Run with --list-voices to pick one.');

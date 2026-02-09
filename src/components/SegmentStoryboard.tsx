@@ -13,6 +13,7 @@ import {
 import {colors, fonts} from '../theme';
 import type {LessonBlockContext} from '../lesson-config';
 import {ChartCard} from './ChartCard';
+import {resolveLessonPublicPath} from '../lib/lesson-paths';
 
 type SegmentTiming = {
   id: number;
@@ -54,6 +55,7 @@ type SegmentStoryboardProps = {
   timingsFile: string;
   components?: Record<string, ComponentType<any>>;
   context: LessonBlockContext;
+  metaFile: string;
 };
 
 const parseSlideMarkdown = (markdown?: string, fallbackTitle?: string) => {
@@ -124,6 +126,7 @@ export const SegmentStoryboard: React.FC<SegmentStoryboardProps> = ({
   timingsFile,
   components,
   context,
+  metaFile,
 }) => {
   const [script, setScript] = useState<LessonScript | null>(null);
   const [timings, setTimings] = useState<SegmentTiming[] | null>(null);
@@ -341,6 +344,11 @@ export const SegmentStoryboard: React.FC<SegmentStoryboardProps> = ({
   const visual = active.visual ?? {};
   const sceneType = visual.sceneType?.toLowerCase() ?? '';
   const assetRef = visual.assetRef ?? null;
+  // Important: do not introduce hooks after early-returns in this component.
+  // Compute inline to avoid hook-count changes across renders.
+  const resolvedAssetRef = assetRef
+    ? resolveLessonPublicPath(metaFile, assetRef) ?? assetRef
+    : null;
   const componentName = visual.component;
   const customComponent = componentName ? components?.[componentName] : null;
   const componentProps = resolveComponentProps(visual.json);
@@ -355,14 +363,14 @@ export const SegmentStoryboard: React.FC<SegmentStoryboardProps> = ({
   const shouldRenderVideo =
     !shouldRenderComponent &&
     !shouldRenderChart &&
-    Boolean(assetRef) &&
-    (isVideoRef(assetRef) || /video/.test(sceneType));
+    Boolean(resolvedAssetRef) &&
+    (isVideoRef(resolvedAssetRef) || /video/.test(sceneType));
   const shouldRenderImage =
     !shouldRenderComponent &&
     !shouldRenderChart &&
     !shouldRenderVideo &&
-    Boolean(assetRef) &&
-    isImageRef(assetRef);
+    Boolean(resolvedAssetRef) &&
+    isImageRef(resolvedAssetRef);
   const shouldRenderSlide =
     !shouldRenderComponent &&
     !shouldRenderChart &&
@@ -400,8 +408,10 @@ export const SegmentStoryboard: React.FC<SegmentStoryboardProps> = ({
     );
   }
 
-  if (shouldRenderVideo && assetRef) {
-    const src = /^https?:\/\//i.test(assetRef) ? assetRef : staticFile(assetRef);
+  if (shouldRenderVideo && resolvedAssetRef) {
+    const src = /^https?:\/\//i.test(resolvedAssetRef)
+      ? resolvedAssetRef
+      : staticFile(resolvedAssetRef);
     return (
       <AbsoluteFill style={{backgroundColor: colors.background}}>
         <Video
@@ -412,8 +422,10 @@ export const SegmentStoryboard: React.FC<SegmentStoryboardProps> = ({
     );
   }
 
-  if (shouldRenderImage && assetRef) {
-    const src = /^https?:\/\//i.test(assetRef) ? assetRef : staticFile(assetRef);
+  if (shouldRenderImage && resolvedAssetRef) {
+    const src = /^https?:\/\//i.test(resolvedAssetRef)
+      ? resolvedAssetRef
+      : staticFile(resolvedAssetRef);
     return (
       <AbsoluteFill style={{backgroundColor: colors.background}}>
         <img

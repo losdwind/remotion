@@ -3,6 +3,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 
+import {resolveDefaultLessonRoot} from './lib/default-lesson-root.mjs';
+
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
 const coursesRoot = path.join(repoRoot, 'courses');
@@ -14,12 +16,7 @@ const getArg = (flag) => {
   return args[index + 1] ?? null;
 };
 
-const defaultLessonRoot = path.join(
-  coursesRoot,
-  'course-1-stablecoin-protocol',
-  'Unit 1 Background Foundations',
-  '1 DeFi Landscape',
-);
+const defaultLessonRoot = await resolveDefaultLessonRoot(coursesRoot);
 
 const lessonRoot = getArg('--lesson-root')
   ? path.resolve(getArg('--lesson-root'))
