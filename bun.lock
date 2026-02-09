@@ -8,6 +8,7 @@
         "@google-cloud/text-to-speech": "^5.1.0",
         "@remotion/captions": "^4.0.0",
         "@remotion/cli": "^4.0.0",
+        "@remotion/fonts": "4.0.417",
         "@remotion/google-fonts": "^4.0.0",
         "@remotion/install-whisper-cpp": "^4.0.0",
         "@remotion/layout-utils": "4.0.417",
@@ -18,7 +19,7 @@
         "remotion": "^4.0.0",
       },
       "devDependencies": {
-        "@types/react": "^18.2.20",
+        "@types/react": "^18.3.28",
         "@types/react-dom": "^18.2.7",
         "typescript": "^5.2.2",
       },
@@ -135,6 +136,8 @@
 
     "@remotion/compositor-win32-x64-msvc": ["@remotion/compositor-win32-x64-msvc@4.0.417", "", { "os": "win32", "cpu": "x64" }, "sha512-pR1RMIU2fEKUIQpuAR/JTJyUba5CuNpI5JocY2H1eNZ32rtoTU4DehWSWvK7bmScqDtnxwF4a1dEzYNKfLuhbw=="],
 
+    "@remotion/fonts": ["@remotion/fonts@4.0.417", "", { "dependencies": { "remotion": "4.0.417" } }, "sha512-nLLwZVI5bKFUznvndzuyM4MY2NrP1FS5VEsa0dn2VPCB106/6tKclhHAZ0DeOMCN8VOKiWliDJ5PQDJ7Lo1k8Q=="],
+
     "@remotion/google-fonts": ["@remotion/google-fonts@4.0.417", "", { "dependencies": { "remotion": "4.0.417" } }, "sha512-V10VijHA2mXAcJT+QtEG+W8ng9uxDPauQpZcSXbOhFM1XxtKC6vrx6qdEbAschKiFEyDJzsSETIZJzbQCd+mIw=="],
 
     "@remotion/install-whisper-cpp": ["@remotion/install-whisper-cpp@4.0.417", "", { "dependencies": { "@remotion/captions": "4.0.417" } }, "sha512-VYV3zV6R50ZDkDlOam14uPqW8nXnXc87dfdZM3gQnqDe7K2boqgpbpIMYnCDyoVLlsaFxyFm9hoEZUhP5x3Vog=="],
@@ -195,7 +198,7 @@
 
     "@types/prop-types": ["@types/prop-types@15.7.15", "", {}, "sha512-F6bEyamV9jKGAFBEmlQnesRPGOQqS2+Uwi0Em15xenOxHaf2hv6L8YCVn3rPdPJOiJfPiCnLIRyvwVaqMY3MIw=="],
 
-    "@types/react": ["@types/react@18.3.27", "", { "dependencies": { "@types/prop-types": "*", "csstype": "^3.2.2" } }, "sha512-cisd7gxkzjBKU2GgdYrTdtQx1SORymWyaAFhaxQPK9bYO9ot3Y5OikQRvY0VYQtvwjeQnizCINJAenh/V7MK2w=="],
+    "@types/react": ["@types/react@18.3.28", "", { "dependencies": { "@types/prop-types": "*", "csstype": "^3.2.2" } }, "sha512-z9VXpC7MWrhfWipitjNdgCauoMLRdIILQsAEV+ZesIzBq/oUlxk0m3ApZuMFCXdnS4U7KrI+l3WRUEGQ8K1QKw=="],
 
     "@types/react-dom": ["@types/react-dom@18.3.7", "", { "peerDependencies": { "@types/react": "^18.0.0" } }, "sha512-MEe3UeoENYVFXzoXEWsvcpg6ZvlrFNlOQ7EOsvhI3CfAXwzPfO8Qwuxd40nepsYKqyyVQnTdEfv68q91yLcKrQ=="],
 
