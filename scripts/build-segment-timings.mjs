@@ -6,22 +6,12 @@ import {spawnSync} from 'node:child_process';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
 const coursesRoot = path.join(repoRoot, 'courses');
-const lessonRoot = path.join(
+
+const defaultLessonRoot = path.join(
   coursesRoot,
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
   '1 DeFi Landscape',
-);
-const defaultSegmentsJson = path.join(
-  lessonRoot,
-  'generated',
-  'voiceover-en-segments.json',
-);
-const defaultSegmentsDir = path.join(lessonRoot, 'generated', 'audio', 'segments');
-const defaultOutput = path.join(
-  lessonRoot,
-  'generated',
-  'voiceover-en-segment-timings.json',
 );
 
 const args = process.argv.slice(2);
@@ -30,6 +20,14 @@ const getArg = (flag) => {
   if (index === -1) return null;
   return args[index + 1] ?? null;
 };
+
+const lessonRoot = getArg('--lesson-root')
+  ? path.resolve(getArg('--lesson-root'))
+  : defaultLessonRoot;
+
+const defaultSegmentsJson = path.join(lessonRoot, 'generated', 'voiceover-en-segments.json');
+const defaultSegmentsDir = path.join(lessonRoot, 'generated', 'audio', 'segments');
+const defaultOutput = path.join(lessonRoot, 'generated', 'voiceover-en-segment-timings.json');
 
 const DEFAULT_GAP_MS = 800;
 const gapMsRaw = getArg('--gap-ms');

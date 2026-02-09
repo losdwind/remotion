@@ -6,41 +6,12 @@ import {spawnSync} from 'node:child_process';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
 const coursesRoot = path.join(repoRoot, 'courses');
-const segmentsDir = path.join(
+
+const defaultLessonRoot = path.join(
   coursesRoot,
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
   '1 DeFi Landscape',
-  'generated',
-  'audio',
-  'segments',
-);
-const defaultSegmentsJson = path.join(
-  coursesRoot,
-  'course-1-stablecoin-protocol',
-  'Unit 1 Background Foundations',
-  '1 DeFi Landscape',
-  'generated',
-  'voiceover-en-segments.json',
-);
-const outputPath = path.join(
-  coursesRoot,
-  'course-1-stablecoin-protocol',
-  'Unit 1 Background Foundations',
-  '1 DeFi Landscape',
-  'generated',
-  'audio',
-  'voiceover.mp3',
-);
-const listPath = path.join(
-  coursesRoot,
-  'course-1-stablecoin-protocol',
-  'Unit 1 Background Foundations',
-  '1 DeFi Landscape',
-  'generated',
-  'audio',
-  'segments',
-  'concat.txt',
 );
 const args = process.argv.slice(2);
 const getArg = (flag) => {
@@ -48,6 +19,15 @@ const getArg = (flag) => {
   if (index === -1) return null;
   return args[index + 1] ?? null;
 };
+
+const lessonRoot = getArg('--lesson-root')
+  ? path.resolve(getArg('--lesson-root'))
+  : defaultLessonRoot;
+
+const segmentsDir = path.join(lessonRoot, 'generated', 'audio', 'segments');
+const defaultSegmentsJson = path.join(lessonRoot, 'generated', 'voiceover-en-segments.json');
+const outputPath = path.join(lessonRoot, 'generated', 'audio', 'voiceover.mp3');
+const listPath = path.join(segmentsDir, 'concat.txt');
 
 const DEFAULT_GAP_MS = 800;
 const gapMsRaw = getArg('--gap-ms');

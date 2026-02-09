@@ -14,40 +14,28 @@ const getArg = (flag) => {
   return args[index + 1] ?? null;
 };
 
+const defaultLessonRoot = path.join(
+  coursesRoot,
+  'course-1-stablecoin-protocol',
+  'Unit 1 Background Foundations',
+  '1 DeFi Landscape',
+);
+
+const lessonRoot = getArg('--lesson-root')
+  ? path.resolve(getArg('--lesson-root'))
+  : defaultLessonRoot;
+
 const segmentsPath = getArg('--segments')
   ? path.resolve(getArg('--segments'))
-  : path.join(
-      coursesRoot,
-      'course-1-stablecoin-protocol',
-      'Unit 1 Background Foundations',
-      '1 DeFi Landscape',
-      'generated',
-      'voiceover-en-segments.json',
-    );
+  : path.join(lessonRoot, 'generated', 'voiceover-en-segments.json');
 
 const captionsPath = getArg('--out')
   ? path.resolve(getArg('--out'))
-  : path.join(
-      coursesRoot,
-      'course-1-stablecoin-protocol',
-      'Unit 1 Background Foundations',
-      '1 DeFi Landscape',
-      'generated',
-      'captions',
-      'lines.json',
-    );
+  : path.join(lessonRoot, 'generated', 'captions', 'lines.json');
 
 const segmentsDir = getArg('--audio-dir')
   ? path.resolve(getArg('--audio-dir'))
-  : path.join(
-      coursesRoot,
-      'course-1-stablecoin-protocol',
-      'Unit 1 Background Foundations',
-      '1 DeFi Landscape',
-      'generated',
-      'audio',
-      'segments',
-    );
+  : path.join(lessonRoot, 'generated', 'audio', 'segments');
 
 const fps = Number(getArg('--fps') ?? 30);
 const DEFAULT_GAP_MS = 800;
@@ -352,24 +340,4 @@ for (let segmentIndex = 0; segmentIndex < segments.length; segmentIndex += 1) {
 await fs.mkdir(path.dirname(captionsPath), {recursive: true});
 await fs.writeFile(captionsPath, JSON.stringify(captions, null, 2), 'utf8');
 
-const durationInFrames = Math.max(1, Math.ceil((cursorMs / 1000) * fps));
-const captionsRelPath = path
-  .relative(coursesRoot, captionsPath)
-  .split(path.sep)
-  .join('/');
-const configPath = path.join(
-  coursesRoot,
-  'course-1-stablecoin-protocol',
-  'Unit 1 Background Foundations',
-  '1 DeFi Landscape',
-  'lesson.config.ts',
-);
-const configContents = await fs.readFile(configPath, 'utf8');
-const updatedConfig = configContents
-  .replace(/durationInFrames:\s*\d+/, `durationInFrames: ${durationInFrames}`)
-  .replace(/captions:\s*'[^']*'/, `captions: '${captionsRelPath}'`);
-
-await fs.writeFile(configPath, updatedConfig, 'utf8');
-
 console.log(`Wrote ${captions.length} captions to ${captionsPath}`);
-console.log(`Updated lesson config: ${configPath}`);

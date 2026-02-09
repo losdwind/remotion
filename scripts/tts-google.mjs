@@ -8,21 +8,11 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
 const coursesRoot = path.join(repoRoot, 'courses');
 
-const defaultSegments = path.join(
+const defaultLessonRoot = path.join(
   coursesRoot,
   'course-1-stablecoin-protocol',
   'Unit 1 Background Foundations',
   '1 DeFi Landscape',
-  'generated',
-  'voiceover-en-segments.json',
-);
-const defaultConfig = path.join(
-  coursesRoot,
-  'course-1-stablecoin-protocol',
-  'Unit 1 Background Foundations',
-  '1 DeFi Landscape',
-  'source',
-  'voiceover-en-tts-config.json',
 );
 
 const args = process.argv.slice(2);
@@ -34,15 +24,19 @@ const getArg = (flag) => {
 
 const hasFlag = (flag) => args.includes(flag);
 
+const lessonRoot = getArg('--lesson-root')
+  ? path.resolve(getArg('--lesson-root'))
+  : defaultLessonRoot;
+
 const keyFileArg = getArg('--key-file');
 const keyFileEnv = process.env.GOOGLE_APPLICATION_CREDENTIALS;
 
 const segmentsPath = getArg('--segments')
   ? path.resolve(getArg('--segments'))
-  : defaultSegments;
+  : path.join(lessonRoot, 'generated', 'voiceover-en-segments.json');
 const configPath = getArg('--config')
   ? path.resolve(getArg('--config'))
-  : defaultConfig;
+  : path.join(lessonRoot, 'source', 'voiceover-en-tts-config.json');
 const force = hasFlag('--force');
 const listVoices = hasFlag('--list-voices');
 const listLanguage = getArg('--language') ?? undefined;

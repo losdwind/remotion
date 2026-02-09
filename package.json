@@ -4,15 +4,20 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "start": "remotion studio src/index.tsx --public-dir ../courses",
-    "render": "remotion render --public-dir ../courses",
+    "start": "bun scripts/sync-public-dir.mjs && remotion studio src/index.tsx --public-dir .hq-public",
+    "render": "bun scripts/sync-public-dir.mjs && remotion render --public-dir .hq-public",
     "upgrade": "remotion upgrade",
+    "lessons:manifest": "bun scripts/build-lesson-manifest.mjs",
+    "lesson:segments": "bun scripts/build-segments-from-script.mjs",
+    "lesson:validate": "bun scripts/validate-script.mjs",
+    "lesson:migrate": "bun scripts/migrate-md-to-script.mjs",
+    "lesson:migrate:json-to-md": "bun scripts/migrate-script-json-to-md.mjs",
+    "public:sync": "bun scripts/sync-public-dir.mjs",
     "captions": "bun scripts/build-line-captions.mjs",
-    "segments": "bun scripts/segment-voiceover.mjs",
+    "segments": "bun scripts/build-segments-from-script.mjs",
     "tts:google": "bun scripts/tts-google.mjs",
     "merge:voiceover": "bun scripts/merge-voiceover.mjs",
-    "segments:timings": "bun scripts/build-segment-timings.mjs",
-    "validate:storyboard": "bun scripts/validate-storyboard.mjs"
+    "segments:timings": "bun scripts/build-segment-timings.mjs"
   },
   "dependencies": {
     "@google-cloud/text-to-speech": "^5.1.0",
