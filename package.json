@@ -18,8 +18,7 @@
     "segments": "bun scripts/build-segments-from-script.mjs",
     "tts:google": "bun scripts/tts-google.mjs",
     "merge:voiceover": "bun scripts/merge-voiceover.mjs",
-    "segments:timings": "bun scripts/build-segment-timings.mjs"
-    ,
+    "segments:timings": "bun scripts/build-segment-timings.mjs",
     "courses:kebab": "bun scripts/rename-courses-kebab.mjs"
   },
   "dependencies": {
@@ -40,6 +39,7 @@
   "devDependencies": {
     "@types/react": "^18.3.28",
     "@types/react-dom": "^18.2.7",
+    "playwright": "^1.58.2",
     "typescript": "^5.2.2"
   }
 }

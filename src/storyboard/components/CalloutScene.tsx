@@ -2,7 +2,8 @@ import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from
 import {z} from 'zod';
 
 import type {LessonBlockContext} from '../../lesson-config';
-import {colors, fonts, tokens} from '../../theme';
+import {colors, fonts} from '../../theme';
+import {CardShell} from './CardShell';
 
 export const CalloutScenePropsSchema = z
   .object({
@@ -33,57 +34,20 @@ export const CalloutScene: React.FC<{
         justifyContent: 'center',
       }}
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 1280,
-          margin: '0 auto',
-          padding: '40px 44px',
-          borderRadius: 28,
-          border: 'none',
-          backgroundColor: colors.panelSoft,
-          boxShadow: tokens.shadow.card,
-          transform: `translateY(${y}px)`,
-          opacity,
-        }}
-      >
-        <div
-          style={{
-            fontFamily: fonts.brand,
-            fontSize: 14,
-            fontWeight: 800,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            color: colors.muted,
-            marginBottom: 14,
-          }}
-        >
-          Key Point
-        </div>
-        <div
-          style={{
-            fontFamily: fonts.display,
-            fontSize: 56,
-            fontWeight: 800,
-            letterSpacing: '-0.01em',
-            color: colors.text,
-            marginBottom: 18,
-            lineHeight: 1.05,
-          }}
-        >
-          {title}
-        </div>
-        <div
-          style={{
-            fontFamily: fonts.body,
-            fontSize: 26,
-            lineHeight: 1.35,
-            color: colors.text,
-            maxWidth: 980,
-          }}
-        >
-          {body}
-        </div>
+      <div style={{transform: `translateY(${y}px)`, opacity}}>
+        <CardShell eyebrow="Key Point" title={title}>
+          <div
+            style={{
+              fontFamily: fonts.body,
+              fontSize: 26,
+              lineHeight: 1.35,
+              color: colors.text,
+              maxWidth: 980,
+            }}
+          >
+            {body}
+          </div>
+        </CardShell>
       </div>
     </AbsoluteFill>
   );
