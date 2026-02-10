@@ -10,10 +10,11 @@ import {
 } from 'remotion';
 import type {Caption} from '@remotion/captions';
 import {fitText} from '@remotion/layout-utils';
-import {colors, fonts} from '../theme';
+import {colors, fonts} from '../../theme';
 
 type CaptionLayerProps = {
   captionsFile: string;
+  startAtFrame?: number;
 };
 
 const findActiveCaption = (captions: Caption[], timeMs: number) => {
@@ -36,7 +37,10 @@ const findActiveCaption = (captions: Caption[], timeMs: number) => {
   return null;
 };
 
-export const CaptionLayer: React.FC<CaptionLayerProps> = ({captionsFile}) => {
+export const CaptionsOverlay: React.FC<CaptionLayerProps> = ({
+  captionsFile,
+  startAtFrame = 0,
+}) => {
   const [captions, setCaptions] = useState<Caption[] | null>(null);
   const {delayRender, continueRender, cancelRender} = useDelayRender();
   const [handle] = useState(() => delayRender());
@@ -60,16 +64,20 @@ export const CaptionLayer: React.FC<CaptionLayerProps> = ({captionsFile}) => {
     return null;
   }
 
-  return <CaptionRenderer captions={captions} />;
+  return <CaptionRenderer captions={captions} startAtFrame={startAtFrame} />;
 };
 
 type CaptionRendererProps = {
   captions: Caption[];
 };
 
-const CaptionRenderer: React.FC<CaptionRendererProps> = ({captions}) => {
-  const frame = useCurrentFrame();
+const CaptionRenderer: React.FC<CaptionRendererProps & {startAtFrame: number}> = ({
+  captions,
+  startAtFrame,
+}) => {
+  const globalFrame = useCurrentFrame();
   const {fps} = useVideoConfig();
+  const frame = Math.max(0, globalFrame - startAtFrame);
   const timeMs = (frame / fps) * 1000;
 
   const caption = useMemo(

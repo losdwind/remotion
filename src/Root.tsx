@@ -1,7 +1,7 @@
 import {Composition, Folder} from 'remotion';
 
 import {lessonManifest} from './lesson-manifest';
-import {LessonFromScript} from './compositions/LessonFromScript';
+import {LessonComposition} from './compositions/LessonComposition';
 
 export const RemotionRoot: React.FC = () => {
   const grouped = lessonManifest.reduce<Record<string, typeof lessonManifest>>(
@@ -22,7 +22,7 @@ export const RemotionRoot: React.FC = () => {
             <Composition
               key={entry.id}
               id={entry.id}
-              component={LessonFromScript}
+              component={LessonComposition}
               width={entry.width}
               height={entry.height}
               fps={entry.fps}

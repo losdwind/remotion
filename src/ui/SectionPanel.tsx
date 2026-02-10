@@ -32,7 +32,7 @@ export const SectionPanel: React.FC<SectionPanelProps> = ({
         borderRadius: 22,
         backgroundColor: colors.panel,
         border: `2px solid ${colors.border}`,
-        boxShadow: `0 22px 44px ${colors.shadow}`,
+        boxShadow: 'none',
         transform: `translateY(${translateY}px)`,
         opacity,
       }}

@@ -1,8 +1,9 @@
-import {AbsoluteFill, staticFile, useCurrentFrame, interpolate, spring} from 'remotion';
-import {Background} from './Background';
+import {AbsoluteFill, interpolate, spring, staticFile, useCurrentFrame} from 'remotion';
+
+import {Background} from '../ui/Background';
 import {colors, fonts} from '../theme';
 
-type CoverProps = {
+export type IntroTemplateProps = {
   courseLabel?: string;
   unitLabel?: string;
   lessonLabel?: string;
@@ -16,10 +17,7 @@ type CoverProps = {
   badgeMeta?: string;
 };
 
-const getStaticAsset = (file: string | undefined, fallback: string) =>
-  staticFile(file ?? fallback);
-
-export const Cover: React.FC<CoverProps> = ({
+export const Intro: React.FC<IntroTemplateProps> = ({
   courseLabel,
   unitLabel,
   lessonLabel,
@@ -50,7 +48,6 @@ export const Cover: React.FC<CoverProps> = ({
   const logoSrc =
     brandWordmarkFile || !brandLogoFile ? null : staticFile(brandLogoFile);
 
-  // Animation values - start visible at frame 0
   const logoSpring = spring({frame, fps, config: {damping: 200}});
   const labelsSpring = spring({frame, fps, delay: 0, config: {damping: 200}});
   const titleSpring = spring({frame, fps, delay: 0, config: {damping: 200}});
@@ -120,8 +117,7 @@ export const Cover: React.FC<CoverProps> = ({
             alt=""
             src={logoSrc}
             style={{
-              width: 52,
-              height: 52,
+              height: 44,
               display: 'block',
             }}
           />
@@ -132,74 +128,91 @@ export const Cover: React.FC<CoverProps> = ({
         style={{
           position: 'absolute',
           left: 92,
-          top: 190,
-          width: 960,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 22,
-          transform: `translateY(${labelsTranslate}px)`,
+          bottom: 190,
+          maxWidth: 920,
           opacity: labelsOpacity,
+          transform: `translateY(${labelsTranslate}px)`,
         }}
       >
-        {(resolvedCourse || resolvedUnit) && (
+        {resolvedCourse ? (
           <div
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
               fontFamily: fonts.body,
-              fontSize: 14,
-              fontWeight: 600,
+              fontSize: 16,
+              fontWeight: 700,
               textTransform: 'uppercase',
-              letterSpacing: '0.22em',
+              letterSpacing: '0.16em',
               color: colors.muted,
             }}
           >
-            {resolvedCourse ? <span>{resolvedCourse}</span> : null}
-            {resolvedCourse && resolvedUnit ? (
-              <span style={{opacity: 0.4}}>•</span>
-            ) : null}
-            {resolvedUnit ? <span>{resolvedUnit}</span> : null}
+            {resolvedCourse}
           </div>
-        )}
+        ) : null}
+        {resolvedUnit ? (
+          <div
+            style={{
+              marginTop: 8,
+              fontFamily: fonts.body,
+              fontSize: 18,
+              fontWeight: 700,
+              letterSpacing: '0.02em',
+              color: colors.text,
+            }}
+          >
+            {resolvedUnit}
+          </div>
+        ) : null}
+      </div>
 
+      <div
+        style={{
+          position: 'absolute',
+          left: 92,
+          bottom: 92,
+          maxWidth: 1320,
+          transform: `scale(${titleScale})`,
+          transformOrigin: 'left bottom',
+          opacity: titleOpacity,
+        }}
+      >
         <div
           style={{
-            fontSize: 98,
-            fontWeight: 700,
-            lineHeight: 1.05,
-            textTransform: 'capitalize',
-            letterSpacing: '-0.01em',
-            transform: `scale(${titleScale})`,
-            opacity: titleOpacity,
-            transformOrigin: 'top left',
+            fontFamily: fonts.display,
+            fontSize: 74,
+            fontWeight: 900,
+            lineHeight: 1.02,
+            letterSpacing: '-0.02em',
           }}
         >
           {resolvedLessonTitle}
         </div>
-
-        {resolvedLessonLabel ? (
-          <div
-            style={{
-              alignSelf: 'flex-start',
-              marginTop: 12,
-              padding: '8px 16px',
-              borderRadius: 6,
-              backgroundColor: accent,
-              border: `1.5px solid ${colors.border}`,
-              fontSize: 16,
-              fontWeight: 600,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              boxShadow: `0 2px 8px ${colors.shadow}`,
-              transform: `scale(${badgeScale})`,
-              opacity: badgeOpacity,
-            }}
-          >
-            {resolvedLessonLabel}
-          </div>
-        ) : null}
       </div>
+
+      {resolvedLessonLabel ? (
+        <div
+          style={{
+            position: 'absolute',
+            right: 92,
+            bottom: 92,
+            padding: '12px 18px',
+            borderRadius: 999,
+            border: `2px solid ${colors.border}`,
+            backgroundColor: accent,
+            fontFamily: fonts.brand,
+            fontSize: 14,
+            fontWeight: 900,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: colors.text,
+            transform: `scale(${badgeScale})`,
+            transformOrigin: 'right bottom',
+            opacity: badgeOpacity,
+          }}
+        >
+          {resolvedLessonLabel}
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };
+

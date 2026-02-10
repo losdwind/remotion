@@ -1,11 +1,11 @@
-import {colors} from '../theme';
+import {colors} from '../../theme';
 
 type ProgressBarProps = {
   progress: number;
   accentColor: string;
 };
 
-export const ProgressBar: React.FC<ProgressBarProps> = ({
+export const ProgressBarOverlay: React.FC<ProgressBarProps> = ({
   progress,
   accentColor,
 }) => {

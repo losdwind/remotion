@@ -5,6 +5,10 @@ import {fileURLToPath} from 'node:url';
 import {parseScriptMd} from './lib/parse-script-md.mjs';
 import {resolveDefaultLessonRoot} from './lib/default-lesson-root.mjs';
 import {resolveMetaFileAbsPath} from './lib/resolve-meta-path.mjs';
+import {z} from 'zod';
+
+// Bun can import TS directly; this keeps runtime + build-time schema in sync.
+import {registry as storyboardComponentsRegistry} from '../src/storyboard/registry.ts';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
@@ -75,6 +79,102 @@ if (extraInTimings.length) {
   throw new Error(
     `Timings has extra ids not in script: ${extraInTimings.slice(0, 10).join(', ')}`,
   );
+}
+
+const isVideoRef = (assetRef) =>
+  Boolean(assetRef && /\.(mp4|mov|webm|mkv)(\?.*)?$/i.test(assetRef));
+
+const isImageRef = (assetRef) =>
+  Boolean(assetRef && /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(assetRef));
+
+const ChartSchema = z
+  .object({
+    title: z.string(),
+    series: z.array(z.object({label: z.string(), value: z.number()})),
+    maxValue: z.number().optional(),
+  })
+  .passthrough();
+
+const formatZodIssues = (err) => {
+  const issues = err?.issues;
+  if (!Array.isArray(issues) || issues.length === 0) return String(err?.message ?? err);
+  return issues
+    .slice(0, 12)
+    .map((i) => `${i.path?.length ? i.path.join('.') : '(root)'}: ${i.message}`)
+    .join('; ');
+};
+
+const scriptSegments = script.segments ?? [];
+for (const seg of scriptSegments) {
+  const id = Number(seg.id);
+  const visual = seg.visual ?? {};
+  const sceneType = String(visual.sceneType ?? '').toLowerCase();
+  const componentName = visual.component ? String(visual.component).trim() : '';
+  const assetRef = visual.assetRef ?? null;
+  const json = visual.json;
+
+  if (componentName) {
+    const def = storyboardComponentsRegistry[componentName];
+    if (!def) {
+      throw new Error(
+        `Segment ${id}: Unknown component "${componentName}". Add it to src/storyboard/registry.ts`,
+      );
+    }
+    if (!json || typeof json !== 'object') {
+      throw new Error(
+        `Segment ${id}: Component "${componentName}" requires a \`\`\`json block with {"props": {...}}`,
+      );
+    }
+    const props = json?.props;
+    if (!props || typeof props !== 'object' || Array.isArray(props)) {
+      throw new Error(
+        `Segment ${id}: Component "${componentName}" requires JSON envelope {"props": {...}} (top-level props are not allowed)`,
+      );
+    }
+
+    const parsed = def.propsSchema.safeParse(props);
+    if (!parsed.success) {
+      throw new Error(
+        `Segment ${id}: Invalid props for "${componentName}": ${formatZodIssues(parsed.error)}`,
+      );
+    }
+
+    if (def.assetKind === 'video') {
+      if (!assetRef || !isVideoRef(assetRef)) {
+        throw new Error(
+          `Segment ${id}: Component "${componentName}" requires Asset Ref to be a video file (mp4/mov/webm/mkv). Got: ${String(assetRef)}`,
+        );
+      }
+    }
+    if (def.assetKind === 'image') {
+      if (!assetRef || !isImageRef(assetRef)) {
+        throw new Error(
+          `Segment ${id}: Component "${componentName}" requires Asset Ref to be an image file (png/jpg/webp/gif/svg). Got: ${String(assetRef)}`,
+        );
+      }
+    }
+    continue;
+  }
+
+  if (/video/.test(sceneType)) {
+    if (!assetRef || !isVideoRef(assetRef)) {
+      throw new Error(
+        `Segment ${id}: Scene Type Video requires Asset Ref to be a video file. Got: ${String(assetRef)}`,
+      );
+    }
+    continue;
+  }
+
+  if (/chart|graph/.test(sceneType)) {
+    if (!json || typeof json !== 'object') {
+      throw new Error(`Segment ${id}: Scene Type Chart requires a JSON block.`);
+    }
+    const chartCandidate = json.chart ?? json;
+    const parsed = ChartSchema.safeParse(chartCandidate);
+    if (!parsed.success) {
+      throw new Error(`Segment ${id}: Invalid chart JSON: ${formatZodIssues(parsed.error)}`);
+    }
+  }
 }
 
 console.log('Validation passed.');
