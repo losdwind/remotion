@@ -8,6 +8,7 @@ import {CardShell} from './CardShell';
 
 export const GlossaryCardPropsSchema = z
   .object({
+    eyebrow: z.string().optional(),
     title: z.string(),
     items: z
       .array(
@@ -24,7 +25,7 @@ export type GlossaryCardProps = z.infer<typeof GlossaryCardPropsSchema>;
 
 export const GlossaryCard: React.FC<
   GlossaryCardProps & {context: LessonBlockContext; hq?: StoryboardInjected}
-> = ({title, items}) => {
+> = ({eyebrow, title, items}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const reveal = spring({frame, fps, config: {damping: 200}});
@@ -40,7 +41,7 @@ export const GlossaryCard: React.FC<
       }}
     >
       <div style={{transform: `translateY(${y}px)`, opacity}}>
-        <CardShell eyebrow="Glossary" title={title}>
+        <CardShell eyebrow={eyebrow} title={title}>
           <div
             style={{
               marginTop: 8,

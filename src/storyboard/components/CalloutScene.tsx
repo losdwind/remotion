@@ -7,6 +7,7 @@ import {CardShell} from './CardShell';
 
 export const CalloutScenePropsSchema = z
   .object({
+    eyebrow: z.string().optional(),
     title: z.string(),
     body: z.string(),
   })
@@ -15,10 +16,11 @@ export const CalloutScenePropsSchema = z
 export type CalloutSceneProps = z.infer<typeof CalloutScenePropsSchema>;
 
 export const CalloutScene: React.FC<{
+  eyebrow?: string;
   title: string;
   body: string;
   context: LessonBlockContext;
-}> = ({title, body, context}) => {
+}> = ({eyebrow, title, body, context}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
@@ -35,7 +37,7 @@ export const CalloutScene: React.FC<{
       }}
     >
       <div style={{transform: `translateY(${y}px)`, opacity}}>
-        <CardShell eyebrow="Key Point" title={title}>
+        <CardShell eyebrow={eyebrow} title={title}>
           <div
             style={{
               fontFamily: fonts.body,

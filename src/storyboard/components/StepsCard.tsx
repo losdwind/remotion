@@ -8,6 +8,7 @@ import {CardShell} from './CardShell';
 
 export const StepsCardPropsSchema = z
   .object({
+    eyebrow: z.string().optional(),
     title: z.string(),
     subtitle: z.string().optional(),
     steps: z
@@ -26,7 +27,7 @@ export type StepsCardProps = z.infer<typeof StepsCardPropsSchema>;
 
 export const StepsCard: React.FC<
   StepsCardProps & {context: LessonBlockContext; hq?: StoryboardInjected}
-> = ({title, subtitle, steps, activeStep}) => {
+> = ({eyebrow, title, subtitle, steps, activeStep}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const reveal = spring({frame, fps, config: {damping: 200}});
@@ -44,7 +45,7 @@ export const StepsCard: React.FC<
       }}
     >
       <div style={{transform: `translateY(${y}px)`, opacity}}>
-        <CardShell title={title} subtitle={subtitle}>
+        <CardShell eyebrow={eyebrow} title={title} subtitle={subtitle}>
           <div style={{display: 'flex', flexDirection: 'column', gap: 14}}>
             {steps.map((s, idx) => {
               const isActive = idx === activeIndex;

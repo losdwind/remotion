@@ -8,6 +8,7 @@ import {CardShell} from './CardShell';
 
 export const CodeExplainCardPropsSchema = z
   .object({
+    eyebrow: z.string().optional(),
     title: z.string(),
     language: z.string().optional(),
     code: z.string(),
@@ -26,7 +27,7 @@ const isLineHighlighted = (lineNo: number, ranges: {from: number; to: number}[])
 
 export const CodeExplainCard: React.FC<
   CodeExplainCardProps & {context: LessonBlockContext; hq?: StoryboardInjected}
-> = ({title, language, code, highlights, explain}) => {
+> = ({eyebrow, title, language, code, highlights, explain}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const reveal = spring({frame, fps, config: {damping: 200}});
@@ -44,7 +45,7 @@ export const CodeExplainCard: React.FC<
       }}
     >
       <div style={{transform: `translateY(${y}px)`, opacity}}>
-        <CardShell eyebrow={language ? `Code · ${language}` : 'Code'} title={title}>
+        <CardShell eyebrow={eyebrow} title={title}>
           <div
             style={{
               display: 'grid',

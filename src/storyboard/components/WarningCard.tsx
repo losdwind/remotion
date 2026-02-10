@@ -8,6 +8,7 @@ import {CardShell} from './CardShell';
 
 export const WarningCardPropsSchema = z
   .object({
+    eyebrow: z.string().optional(),
     title: z.string(),
     message: z.string(),
     bullets: z.array(z.string()).default([]),
@@ -18,7 +19,7 @@ export type WarningCardProps = z.infer<typeof WarningCardPropsSchema>;
 
 export const WarningCard: React.FC<
   WarningCardProps & {context: LessonBlockContext; hq?: StoryboardInjected}
-> = ({title, message, bullets}) => {
+> = ({eyebrow, title, message, bullets}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const reveal = spring({frame, fps, config: {damping: 200}});
@@ -35,7 +36,7 @@ export const WarningCard: React.FC<
     >
       <div style={{transform: `translateY(${y}px)`, opacity}}>
         <CardShell
-          eyebrow="Warning"
+          eyebrow={eyebrow}
           title={title}
           subtitle={message}
           rightSlot={

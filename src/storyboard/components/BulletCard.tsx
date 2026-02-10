@@ -10,6 +10,7 @@ export const BulletToneSchema = z.enum(['accent', 'default', 'muted']);
 
 export const BulletCardPropsSchema = z
   .object({
+    eyebrow: z.string().optional(),
     title: z.string(),
     subtitle: z.string().optional(),
     badge: z.string().optional(),
@@ -36,7 +37,7 @@ const toneToColor = (tone?: BulletCardProps['bullets'][number]['tone']) => {
 
 export const BulletCard: React.FC<
   BulletCardProps & {context: LessonBlockContext; hq?: StoryboardInjected}
-> = ({title, subtitle, badge, bullets, note}) => {
+> = ({eyebrow, title, subtitle, badge, bullets, note}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const reveal = spring({frame, fps, config: {damping: 200}});
@@ -53,7 +54,7 @@ export const BulletCard: React.FC<
     >
       <div style={{transform: `translateY(${y}px)`, opacity}}>
         <CardShell
-          eyebrow={badge}
+          eyebrow={eyebrow ?? badge}
           title={title}
           subtitle={subtitle}
           rightSlot={

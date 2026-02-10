@@ -713,10 +713,16 @@ export const StoryboardRouter: React.FC<StoryboardRouterProps> = ({
   const timeMs = (frame / fps) * 1000;
   const active = useMemo(() => {
     if (!resolved.length) return null;
-    const match = resolved.find(
-      (seg) => timeMs >= seg.startMs && timeMs < seg.startMs + seg.durationMs,
-    );
-    return match ?? resolved[resolved.length - 1];
+    // Gaps between segments (postGapMs) are real time ranges with no segment audio.
+    // During those gaps, we should keep showing the previous segment, not jump
+    // to the last segment (which feels like a random teleport in Studio).
+    let prev = resolved[0];
+    for (const seg of resolved) {
+      if (timeMs < seg.startMs) return prev;
+      if (timeMs >= seg.startMs && timeMs < seg.startMs + seg.durationMs) return seg;
+      prev = seg;
+    }
+    return resolved[resolved.length - 1];
   }, [resolved, timeMs]);
 
   const renderSegment = (seg: LessonScriptSegment & {startMs: number; durationMs: number}) => {
@@ -767,6 +773,10 @@ export const StoryboardRouter: React.FC<StoryboardRouterProps> = ({
         Boolean(segVisual.markdown) ||
         Boolean(segVisual.sceneContent));
 
+    const withStyleDebug = (node: React.ReactNode) => {
+      return node;
+    };
+
     if (segShouldRenderComponent && segCustomComponent) {
       const Component = segCustomComponent;
       const segFrames =
@@ -788,7 +798,7 @@ export const StoryboardRouter: React.FC<StoryboardRouterProps> = ({
       if (schema) {
         try {
           const parsed = schema.parse(segComponentProps);
-          return <Component {...parsed} context={segContext} hq={injected} />;
+          return withStyleDebug(<Component {...parsed} context={segContext} hq={injected} />);
         } catch (err) {
           throw new Error(
             `Invalid props for component "${segComponentName}" (segment ${seg.id}). ${String(
@@ -798,11 +808,11 @@ export const StoryboardRouter: React.FC<StoryboardRouterProps> = ({
         }
       }
 
-      return <Component {...segComponentProps} context={segContext} hq={injected} />;
+      return withStyleDebug(<Component {...segComponentProps} context={segContext} hq={injected} />);
     }
 
     if (segShouldRenderChart && segChartConfig) {
-      return (
+      return withStyleDebug(
         <ChartCard
           title={segChartConfig.title}
           series={segChartConfig.series}
@@ -818,7 +828,7 @@ export const StoryboardRouter: React.FC<StoryboardRouterProps> = ({
       const src = /^https?:\/\//i.test(segResolvedAssetRef)
         ? segResolvedAssetRef
         : staticFile(segResolvedAssetRef);
-      return (
+      return withStyleDebug(
         <AbsoluteFill style={{backgroundColor: colors.background}}>
           <Video src={src} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </AbsoluteFill>
@@ -829,7 +839,7 @@ export const StoryboardRouter: React.FC<StoryboardRouterProps> = ({
       const src = /^https?:\/\//i.test(segResolvedAssetRef)
         ? segResolvedAssetRef
         : staticFile(segResolvedAssetRef);
-      return (
+      return withStyleDebug(
         <AbsoluteFill style={{backgroundColor: colors.background}}>
           <img alt="" src={src} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </AbsoluteFill>
@@ -844,7 +854,7 @@ export const StoryboardRouter: React.FC<StoryboardRouterProps> = ({
               : staticFile(segResolvedAssetRef))
           : null;
 
-      return (
+      return withStyleDebug(
         <SlideScene
           markdown={segVisual.markdown}
           sceneContent={segVisual.sceneContent}
@@ -853,7 +863,7 @@ export const StoryboardRouter: React.FC<StoryboardRouterProps> = ({
       );
     }
 
-    return (
+    return withStyleDebug(
       <AbsoluteFill style={{backgroundColor: colors.background, padding: 96, justifyContent: 'center', alignItems: 'center', fontFamily: fonts.body, color: colors.text}}>
         <div style={{maxWidth: 1200, padding: '32px 40px', borderRadius: 20, backgroundColor: colors.panelSoft, border: `1px solid ${colors.borderSoft}`, boxShadow: 'none', textAlign: 'center'}}>
           <div style={{fontSize: 18, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: colors.muted, marginBottom: 12}}>

@@ -8,6 +8,7 @@ import {CardShell} from './CardShell';
 
 export const DefinitionCardPropsSchema = z
   .object({
+    eyebrow: z.string().optional(),
     term: z.string(),
     definition: z.string(),
     notes: z.array(z.string()).default([]),
@@ -18,7 +19,7 @@ export type DefinitionCardProps = z.infer<typeof DefinitionCardPropsSchema>;
 
 export const DefinitionCard: React.FC<
   DefinitionCardProps & {context: LessonBlockContext; hq?: StoryboardInjected}
-> = ({term, definition, notes}) => {
+> = ({eyebrow, term, definition, notes}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const reveal = spring({frame, fps, config: {damping: 200}});
@@ -34,7 +35,7 @@ export const DefinitionCard: React.FC<
       }}
     >
       <div style={{transform: `translateY(${y}px)`, opacity}}>
-        <CardShell eyebrow="Definition" title={term} subtitle={definition}>
+        <CardShell eyebrow={eyebrow} title={term} subtitle={definition}>
           {notes.length ? (
             <div style={{marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12}}>
               {notes.map((n, idx) => (

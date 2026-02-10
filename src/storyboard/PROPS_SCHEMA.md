@@ -2,6 +2,22 @@
 
 This repo uses `source/script.md` as the single source of truth for lesson visuals.
 
+## Quick discovery (for instructors)
+
+List all available `Component:` names and their props (derived from Zod schemas):
+
+```bash
+cd remotion
+bun run lesson:components
+```
+
+Machine-readable output:
+
+```bash
+cd remotion
+bun scripts/list-storyboard-components.mjs --format=json
+```
+
 ## How a segment maps to a component
 
 - In `source/script.md`, set:
@@ -10,6 +26,12 @@ This repo uses `source/script.md` as the single source of truth for lesson visua
     - `{"props": { ... }}`
 
 `StoryboardRouter` will read the JSON, extract `json.props`, validate it with Zod, and render the component.
+
+## Important: do not edit `.hq-public`
+
+`remotion/.hq-public/...` is a synced preview directory. Always edit the source-of-truth under:
+
+- `courses/<course>/<unit>/<lesson>/source/script.md`
 
 ## What gets injected automatically
 

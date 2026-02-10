@@ -16,6 +16,7 @@ import {CardShell} from './CardShell';
 
 export const SplitImageCardPropsSchema = z
   .object({
+    eyebrow: z.string().optional(),
     title: z.string(),
     subtitle: z.string().optional(),
     bullets: z
@@ -34,7 +35,7 @@ export type SplitImageCardProps = z.infer<typeof SplitImageCardPropsSchema>;
 
 export const SplitImageCard: React.FC<
   SplitImageCardProps & {context: LessonBlockContext; hq?: StoryboardInjected}
-> = ({title, subtitle, bullets, note, hq}) => {
+> = ({eyebrow, title, subtitle, bullets, note, hq}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const reveal = spring({frame, fps, config: {damping: 200}});
@@ -55,7 +56,7 @@ export const SplitImageCard: React.FC<
     >
       <div style={{transform: `translateY(${y}px)`, opacity}}>
         <CardShell
-          eyebrow="Diagram"
+          eyebrow={eyebrow}
           title={title}
           subtitle={subtitle}
           rightSlot={

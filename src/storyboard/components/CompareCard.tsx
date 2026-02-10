@@ -8,6 +8,7 @@ import {CardShell} from './CardShell';
 
 export const CompareCardPropsSchema = z
   .object({
+    eyebrow: z.string().optional(),
     title: z.string(),
     left: z.object({label: z.string(), bullets: z.array(z.string()).default([])}).strict(),
     right: z.object({label: z.string(), bullets: z.array(z.string()).default([])}).strict(),
@@ -28,13 +29,14 @@ const Side: React.FC<{label: string; bullets: string[]}> = ({label, bullets}) =>
     >
       <div
         style={{
-          fontFamily: fonts.brand,
-          fontSize: 12,
+          fontFamily: fonts.display,
+          fontSize: 22,
           fontWeight: 900,
-          letterSpacing: '0.16em',
-          textTransform: 'uppercase',
-          color: colors.muted,
+          letterSpacing: '-0.01em',
+          color: colors.text,
           marginBottom: 12,
+          paddingBottom: 10,
+          borderBottom: `1px solid ${colors.borderSoft}`,
         }}
       >
         {label}
@@ -64,7 +66,7 @@ const Side: React.FC<{label: string; bullets: string[]}> = ({label, bullets}) =>
 
 export const CompareCard: React.FC<
   CompareCardProps & {context: LessonBlockContext; hq?: StoryboardInjected}
-> = ({title, left, right, verdict}) => {
+> = ({eyebrow, title, left, right, verdict}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const reveal = spring({frame, fps, config: {damping: 200}});
@@ -80,7 +82,7 @@ export const CompareCard: React.FC<
       }}
     >
       <div style={{transform: `translateY(${y}px)`, opacity}}>
-        <CardShell title={title}>
+        <CardShell eyebrow={eyebrow} title={title}>
           <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18}}>
             <Side label={left.label} bullets={left.bullets} />
             <Side label={right.label} bullets={right.bullets} />
