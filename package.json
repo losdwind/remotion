@@ -10,6 +10,7 @@
     "lessons:manifest": "bun scripts/build-lesson-manifest.mjs",
     "lesson:segments": "bun scripts/build-segments-from-script.mjs",
     "lesson:validate": "bun scripts/validate-script.mjs",
+    "lesson:build": "bun scripts/lesson-build.mjs",
     "lesson:migrate": "bun scripts/migrate-md-to-script.mjs",
     "lesson:migrate:json-to-md": "bun scripts/migrate-script-json-to-md.mjs",
     "public:sync": "bun scripts/sync-public-dir.mjs",

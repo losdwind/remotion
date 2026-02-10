@@ -58,11 +58,78 @@ type SegmentStoryboardProps = {
   metaFile: string;
 };
 
-const parseSlideMarkdown = (markdown?: string, fallbackTitle?: string) => {
+type SlideTable = {
+  columns: string[];
+  rows: string[][];
+};
+
+type SlideContentBase = {
+  title?: string;
+  subtitle?: string;
+  bullets: string[];
+  paragraphs: string[];
+};
+
+type SlideContentDefault = SlideContentBase & {
+  layout: 'default';
+};
+
+type SlideContentTable = SlideContentBase & {
+  layout: 'table';
+  table: SlideTable;
+};
+
+type SlideContentColumns = SlideContentBase & {
+  layout: 'columns';
+  columns: {left: SlideContent; right: SlideContent};
+};
+
+type SlideContent = SlideContentDefault | SlideContentTable | SlideContentColumns;
+
+const parseSlideMarkdown = (
+  markdown?: string,
+  fallbackTitle?: string,
+): SlideContent => {
   const lines = (markdown ?? '')
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
+
+  const parseTable = (rawLines: string[]): SlideTable | null => {
+    // Basic GitHub-flavored markdown table:
+    // | A | B |
+    // |---|---|
+    // | 1 | 2 |
+    const headerIndex = rawLines.findIndex((l) => l.includes('|'));
+    if (headerIndex === -1) return null;
+    const header = rawLines[headerIndex];
+    const divider = rawLines[headerIndex + 1];
+    if (!divider || !divider.includes('-') || !divider.includes('|')) return null;
+
+    const splitRow = (row: string) =>
+      row
+        .split('|')
+        .map((c) => c.trim())
+        .filter((c) => c.length > 0);
+
+    const columns = splitRow(header);
+    if (columns.length < 2) return null;
+    const dividerCells = splitRow(divider);
+    if (dividerCells.length !== columns.length) return null;
+
+    const rows: string[][] = [];
+    for (const row of rawLines.slice(headerIndex + 2)) {
+      if (!row.includes('|')) break;
+      const cells = splitRow(row);
+      if (cells.length === columns.length) rows.push(cells);
+    }
+
+    if (rows.length === 0) return null;
+    return {columns, rows};
+  };
+
+  const hrIndex = lines.findIndex((l) => l === '---');
+  const table = parseTable(lines);
 
   let title: string | undefined;
   let subtitle: string | undefined;
@@ -94,7 +161,26 @@ const parseSlideMarkdown = (markdown?: string, fallbackTitle?: string) => {
     title = fallbackTitle;
   }
 
-  return {title, subtitle, bullets, paragraphs};
+  if (table) {
+    return {layout: 'table', title, subtitle, bullets, paragraphs, table};
+  }
+
+  if (hrIndex !== -1) {
+    const leftLines = lines.slice(0, hrIndex).filter((l) => l !== '---');
+    const rightLines = lines.slice(hrIndex + 1).filter((l) => l !== '---');
+    const left: SlideContent = parseSlideMarkdown(leftLines.join('\n'));
+    const right: SlideContent = parseSlideMarkdown(rightLines.join('\n'));
+    return {
+      layout: 'columns',
+      title: title ?? left.title ?? right.title,
+      subtitle,
+      bullets,
+      paragraphs,
+      columns: {left, right},
+    };
+  }
+
+  return {layout: 'default', title, subtitle, bullets, paragraphs};
 };
 
 const resolveChartConfig = (json?: Record<string, unknown>): ChartConfig | null => {
@@ -364,13 +450,17 @@ export const SegmentStoryboard: React.FC<SegmentStoryboardProps> = ({
     !shouldRenderComponent &&
     !shouldRenderChart &&
     Boolean(resolvedAssetRef) &&
-    (isVideoRef(resolvedAssetRef) || /video/.test(sceneType));
+    (isVideoRef(resolvedAssetRef) || /video/.test(sceneType)) &&
+    // If the segment is explicitly a slide (markdown/content), prefer slide rendering.
+    !(/slide|outline|ppt|deck|card/.test(sceneType) || Boolean(visual.markdown));
   const shouldRenderImage =
     !shouldRenderComponent &&
     !shouldRenderChart &&
     !shouldRenderVideo &&
     Boolean(resolvedAssetRef) &&
-    isImageRef(resolvedAssetRef);
+    isImageRef(resolvedAssetRef) &&
+    // Allow slide + image (e.g. left text / right image) by preferring slide when requested.
+    !(/slide|outline|ppt|deck|card/.test(sceneType) || Boolean(visual.markdown));
   const shouldRenderSlide =
     !shouldRenderComponent &&
     !shouldRenderChart &&
@@ -439,6 +529,12 @@ export const SegmentStoryboard: React.FC<SegmentStoryboardProps> = ({
 
   if (shouldRenderSlide) {
     const slideContent = parseSlideMarkdown(visual.markdown, visual.sceneContent);
+    const slideImageSrc =
+      resolvedAssetRef && isImageRef(resolvedAssetRef)
+        ? (/^https?:\/\//i.test(resolvedAssetRef)
+            ? resolvedAssetRef
+            : staticFile(resolvedAssetRef))
+        : null;
     return (
       <AbsoluteFill
         style={{
@@ -449,7 +545,8 @@ export const SegmentStoryboard: React.FC<SegmentStoryboardProps> = ({
       >
         <div
           style={{
-            maxWidth: 1200,
+            width: '100%',
+            maxWidth: 1440,
             padding: '36px 48px',
             borderRadius: 28,
             backgroundColor: colors.panelSoft,
@@ -457,64 +554,230 @@ export const SegmentStoryboard: React.FC<SegmentStoryboardProps> = ({
             boxShadow: `0 20px 50px ${colors.shadow}`,
             transform: `translateY(${(1 - reveal) * 18}px)`,
             opacity: reveal,
+            display:
+              slideContent.layout === 'columns' || slideImageSrc ? 'grid' : 'block',
+            gridTemplateColumns:
+              slideContent.layout === 'columns' || slideImageSrc ? '1.1fr 0.9fr' : undefined,
+            gap: slideContent.layout === 'columns' || slideImageSrc ? 28 : undefined,
+            alignItems: 'start',
           }}
         >
-          {slideContent.title ? (
-            <div
-              style={{
-                fontFamily: fonts.display,
-                fontSize: 44,
-                fontWeight: 700,
-                color: colors.text,
-                marginBottom: 12,
-              }}
-            >
-              {slideContent.title}
-            </div>
-          ) : null}
-          {slideContent.subtitle ? (
-            <div
-              style={{
-                fontFamily: fonts.body,
-                fontSize: 22,
-                color: colors.muted,
-                marginBottom: 20,
-              }}
-            >
-              {slideContent.subtitle}
-            </div>
-          ) : null}
-          {slideContent.paragraphs.map((paragraph) => (
-            <div
-              key={paragraph}
-              style={{
-                fontFamily: fonts.body,
-                fontSize: 20,
-                color: colors.text,
-                marginBottom: 12,
-              }}
-            >
-              {paragraph}
-            </div>
-          ))}
-          {slideContent.bullets.length ? (
-            <div style={{display: 'grid', gap: 14, marginTop: 8}}>
-              {slideContent.bullets.map((bullet) => (
+          <div>
+            {slideContent.title ? (
+              <div
+                style={{
+                  fontFamily: fonts.display,
+                  fontSize: 54,
+                  fontWeight: 750,
+                  color: colors.text,
+                  marginBottom: 10,
+                  letterSpacing: '-0.01em',
+                }}
+              >
+                {slideContent.title}
+              </div>
+            ) : null}
+            {slideContent.subtitle ? (
+              <div
+                style={{
+                  fontFamily: fonts.body,
+                  fontSize: 24,
+                  color: colors.muted,
+                  marginBottom: 18,
+                }}
+              >
+                {slideContent.subtitle}
+              </div>
+            ) : null}
+
+            {slideContent.layout === 'table' && 'table' in slideContent ? (
+              <div
+                style={{
+                  marginTop: 10,
+                  overflow: 'hidden',
+                  borderRadius: 16,
+                  border: `1px solid ${colors.borderSoft}`,
+                  backgroundColor: colors.background,
+                }}
+              >
                 <div
-                  key={bullet}
                   style={{
-                    display: 'flex',
-                    gap: 12,
-                    alignItems: 'flex-start',
+                    display: 'grid',
+                    gridTemplateColumns: `repeat(${slideContent.table.columns.length}, 1fr)`,
+                    gap: 0,
+                    padding: 14,
+                    backgroundColor: colors.panelSoft,
+                    borderBottom: `1px solid ${colors.borderSoft}`,
                     fontFamily: fonts.body,
-                    fontSize: 22,
-                    color: colors.text,
+                    fontSize: 14,
+                    fontWeight: 800,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    color: colors.muted,
                   }}
                 >
-                  <span style={{color: colors.muted}}>-</span>
-                  <span>{bullet}</span>
+                  {slideContent.table.columns.map((c: string) => (
+                    <div key={c}>{c}</div>
+                  ))}
                 </div>
-              ))}
+                <div style={{display: 'grid', gap: 0}}>
+                  {slideContent.table.rows.map((row: string[], idx: number) => (
+                    <div
+                      key={`${idx}`}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: `repeat(${row.length}, 1fr)`,
+                        padding: 14,
+                        borderBottom:
+                          idx === slideContent.table.rows.length - 1
+                            ? 'none'
+                            : `1px solid ${colors.borderSoft}`,
+                        fontFamily: fonts.body,
+                        fontSize: 18,
+                        color: colors.text,
+                      }}
+                    >
+                      {row.map((cell: string, cellIdx: number) => (
+                        <div key={`${idx}-${cellIdx}`}>{cell}</div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : slideContent.layout === 'columns' && 'columns' in slideContent ? (
+              <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18}}>
+                <div>
+                  {slideContent.columns.left.paragraphs.map((paragraph: string) => (
+                    <div
+                      key={paragraph}
+                      style={{
+                        fontFamily: fonts.body,
+                        fontSize: 20,
+                        color: colors.text,
+                        marginBottom: 10,
+                      }}
+                    >
+                      {paragraph}
+                    </div>
+                  ))}
+                  {slideContent.columns.left.bullets.length ? (
+                    <div style={{display: 'grid', gap: 12, marginTop: 6}}>
+                      {slideContent.columns.left.bullets.map((bullet: string) => (
+                        <div
+                          key={bullet}
+                          style={{
+                            display: 'flex',
+                            gap: 12,
+                            alignItems: 'flex-start',
+                            fontFamily: fonts.body,
+                            fontSize: 22,
+                            color: colors.text,
+                          }}
+                        >
+                          <span style={{color: colors.muted}}>-</span>
+                          <span>{bullet}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+                <div>
+                  {slideContent.columns.right.paragraphs.map((paragraph: string) => (
+                    <div
+                      key={paragraph}
+                      style={{
+                        fontFamily: fonts.body,
+                        fontSize: 20,
+                        color: colors.text,
+                        marginBottom: 10,
+                      }}
+                    >
+                      {paragraph}
+                    </div>
+                  ))}
+                  {slideContent.columns.right.bullets.length ? (
+                    <div style={{display: 'grid', gap: 12, marginTop: 6}}>
+                      {slideContent.columns.right.bullets.map((bullet: string) => (
+                        <div
+                          key={bullet}
+                          style={{
+                            display: 'flex',
+                            gap: 12,
+                            alignItems: 'flex-start',
+                            fontFamily: fonts.body,
+                            fontSize: 22,
+                            color: colors.text,
+                          }}
+                        >
+                          <span style={{color: colors.muted}}>-</span>
+                          <span>{bullet}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <>
+                {slideContent.paragraphs.map((paragraph: string) => (
+                  <div
+                    key={paragraph}
+                    style={{
+                      fontFamily: fonts.body,
+                      fontSize: 20,
+                      color: colors.text,
+                      marginBottom: 12,
+                    }}
+                  >
+                    {paragraph}
+                  </div>
+                ))}
+                {slideContent.bullets.length ? (
+                  <div style={{display: 'grid', gap: 14, marginTop: 8}}>
+                    {slideContent.bullets.map((bullet: string) => (
+                      <div
+                        key={bullet}
+                        style={{
+                          display: 'flex',
+                          gap: 12,
+                          alignItems: 'flex-start',
+                          fontFamily: fonts.body,
+                          fontSize: 22,
+                          color: colors.text,
+                        }}
+                      >
+                        <span style={{color: colors.muted}}>-</span>
+                        <span>{bullet}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </>
+            )}
+          </div>
+
+          {slideImageSrc ? (
+            <div
+              style={{
+                width: '100%',
+                height: 520,
+                borderRadius: 18,
+                overflow: 'hidden',
+                border: `1px solid ${colors.borderSoft}`,
+                backgroundColor: colors.background,
+                boxShadow: `0 12px 30px -14px ${colors.shadow}`,
+              }}
+            >
+              <img
+                alt=""
+                src={slideImageSrc}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                }}
+              />
             </div>
           ) : null}
         </div>
